@@ -19,6 +19,5 @@ class Solution:
 Comment:
 First, I sort the intervals by the start point of interval. Then I go through all the intervals and maintain a current interval at the same time. If the next interval has a overlap with the current interval, I would merge the next interval and current interval. If there is no overlap, I would push the current interval into the answer list and update the current interval to next interval. After going through all the intervals, push the final current interval to the answer list.
 Time Complexity:Ｏ(nlogn), sort
-Space Complexity:Ｏ(1)
-
+Space Complexity:Ｏ(n)
 """
