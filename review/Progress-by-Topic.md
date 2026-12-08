@@ -1,7 +1,7 @@
 # LeetCode 題型分佈與進度總覽
 
 > 此檔由 `review/build_progress.py` 自動產生，請勿手動編輯；要修改分類請改 `review/classification.json` 後重新執行腳本。
-> 統計範圍：已分類 **258 題**（共 260 個解答檔，同一題的多個版本只算一題）。
+> 統計範圍：已分類 **259 題**（共 261 個解答檔，同一題的多個版本只算一題）。
 > 一題用到多種技巧時，會同時出現在每個相關題型中，所以各題型題數加總會大於總題數。
 > 分類依據：LeetCode 題目內容 ＋ 我在檔案中實際寫的解法（包含註解中的其他解法）。
 > 點擊題號可直接開啟該題的解答檔；`-v2` 表示同一題的第二個版本檔案。
@@ -20,7 +20,7 @@
 | 指標與區間 | 快慢指標 (Fast & Slow Pointers) | 7 |
 | 指標與區間 | 滑動視窗 (Sliding Window) | 10 |
 | 指標與區間 | 前綴和 (Prefix Sum) | 5 |
-| 指標與區間 | 區間問題 (Intervals) | 7 |
+| 指標與區間 | 區間問題 (Intervals) | 8 |
 | 指標與區間 | 掃描線 / 差分陣列 (Sweep Line) | 0 |
 | 堆疊、佇列與堆積 | 堆疊 (Stack) | 12 |
 | 堆疊、佇列與堆積 | 單調堆疊 / 單調佇列 (Monotonic Stack / Queue) | 9 |
@@ -73,7 +73,7 @@
 | 快慢指標 (Fast & Slow Pointers) | [19](../19.%20Remove%20Nth%20Node%20From%20End%20of%20List.cpp) [109](../109.%20Convert%20Sorted%20List%20to%20Binary%20Search%20Tree.cpp) [141](../141.%20Linked%20List%20Cycle.cpp) [143](../143.%20Reorder%20List.py) [234](../234.%20Palindrome%20Linked%20List.cpp) [287](../287.%20Find%20the%20Duplicate%20Number.cpp) [565](../565.%20Array%20Nesting.cpp) | 7 |
 | 滑動視窗 (Sliding Window) | [3](../3.%20Longest%20Substring%20Without%20Repeating%20Characters.py) [30](../30.%20Substring-with-Concatenation-of-All-Words.cpp) [76](../76.%20Minimum-Window-Substring.cpp) [220](../220.Contains-Duplicate-III.cpp) [239](../239.%20Sliding%20Window%20Maximum.cpp) [424](../424.%20Longest%20Repeating%20Character%20Replacement.py) [567](../567.%20Permutation%20in%20String.py) [1004](../1004.%20Max%20Consecutive%20Ones%20III.py) [1696](../1696.%20Jump%20Game%20VI.cpp) [2762](../2762.%20Continuous%20Subarrays.cpp) | 10 |
 | 前綴和 (Prefix Sum) | [238](../238.%20Product%20of%20Array%20Except%20Self.cpp) [303](../303.%20Range%20Sum%20Query%20-%20Immutable.cpp) [437](../437.%20Path%20Sum%20III.cpp) [525](../525.%20Contiguous%20Array.cpp) [930](../930.Binary-Subarrays-With-Sum.cpp) | 5 |
-| 區間問題 (Intervals) | [57](../57.%20Insert%20Interval.py) [435](../435.%20Non-overlapping%20Intervals.cpp) [452](../452.%20Minimum%20Number%20of%20Arrows%20to%20Burst%20Balloons.cpp) [646](../646.%20Maximum%20Length%20of%20Pair%20Chain.cpp) [715](../715.Range-Module.cpp) [729](../729.%20My%20Calendar.cpp) [986](../986.%20Interval%20List%20Intersections.cpp) | 7 |
+| 區間問題 (Intervals) | [56](../56.%20Merge%20Intervals.py) [57](../57.%20Insert%20Interval.py) [435](../435.%20Non-overlapping%20Intervals.cpp) [452](../452.%20Minimum%20Number%20of%20Arrows%20to%20Burst%20Balloons.cpp) [646](../646.%20Maximum%20Length%20of%20Pair%20Chain.cpp) [715](../715.Range-Module.cpp) [729](../729.%20My%20Calendar.cpp) [986](../986.%20Interval%20List%20Intersections.cpp) | 8 |
 | 掃描線 / 差分陣列 (Sweep Line) |  | 0 |
 
 ## 堆疊、佇列與堆積

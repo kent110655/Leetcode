@@ -28,6 +28,7 @@
   "49": ["hash", "string"],
   "53": ["dp1", "greedy"],
   "55": ["greedy"],
+  "56": ["intervals"],
   "57": ["intervals"],
   "62": ["dp2"],
   "64": ["dp2"],
