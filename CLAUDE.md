@@ -84,3 +84,23 @@ class Solution: ...
 - 我寫的複雜度不一定正確，引用前要自己驗證；兩者不同時要指出來。
 - 整理、統計、複習清單等產出物請寫成**新的檔案**（例如放在 `review/` 資料夾），不要寫進既有的解答檔。
 - 提到某題時，附上可點擊的檔案連結，方便我直接打開。
+
+## 題型進度檔維護（review/Progress-by-Topic.md）
+
+[review/Progress-by-Topic.md](review/Progress-by-Topic.md) 是題型分佈與刷題進度總覽，**必須和題目檔案保持同步**。
+
+- 這份檔案由 [review/build_progress.py](review/build_progress.py) 產生，**不要手動編輯**。分類資料存在 [review/classification.json](review/classification.json)（題號 → 題型 key 清單）。題型的 key 和名稱定義在腳本的 `GROUPS`。
+- 我通常直接在 GitHub 網頁上新增題目，所以本機可能比 remote 舊。`.claude/settings.json` 的 SessionStart hook 會在每次開啟 Claude Code 時執行 `build_progress.py --check`，有未分類的題目就會提示。
+- 收到提示，或在其他情況下新增、刪除了題目時，依以下流程處理：
+  1. 讀該題的程式碼和註解（包含註解中的其他解法），判斷它屬於哪些題型。一題可以有多個題型，只能用 `GROUPS` 裡已有的 key。
+  2. 把題號和題型 key 加進 `classification.json`；題目檔已刪除的話就移除對應的題號。
+  3. 執行 `python3 review/build_progress.py` 重新產生 Progress-by-Topic.md。
+  4. 簡短回報新增了哪些題號、各歸到哪些題型，並詢問是否要 commit 和 push。commit 訊息格式：`Update Progress-by-Topic.md`。
+- 如果需要新增或調整題型，修改 `GROUPS` 後重新執行腳本，並同步更新 Study-Notes.md 的「題型判斷方法」。
+
+## 重點筆記（review/Study-Notes.md）
+
+[review/Study-Notes.md](review/Study-Notes.md) 是我的刷題重點筆記，目前放各題型的判斷方法（每個題型三句話以內，精簡易懂），未來會陸續加入更多統整、分析和補充。
+
+- 這份檔案**手動維護**，不是腳本產生的。新增內容時保留既有段落，依主題加新的 `##` 章節。
+- 和 Progress-by-Topic.md 的分工：進度、題數、題號放 Progress-by-Topic.md；觀念、判斷方法、心得放 Study-Notes.md。
