@@ -70,6 +70,7 @@
   "133": ["graph", "hash"],
   "134": ["greedy"],
   "136": ["bit"],
+  "138": ["ll", "hash"],
   "139": ["dp1"],
   "141": ["ll", "fastslow"],
   "143": ["ll", "fastslow"],
@@ -145,6 +146,7 @@
   "381": ["design", "hash"],
   "392": ["two", "string"],
   "397": ["bit", "math"],
+  "399": ["graph", "hash"],
   "404": ["tree"],
   "405": ["bit", "math"],
   "406": ["greedy", "sort"],
@@ -179,6 +181,7 @@
   "540": ["bs"],
   "543": ["tree", "treedp"],
   "547": ["graph"],
+  "560": ["prefix", "hash"],
   "565": ["inplace", "fastslow"],
   "566": ["sim"],
   "567": ["window", "string"],
@@ -257,5 +260,8 @@
   "2925": ["treedp", "graph"],
   "2940": ["ordered", "bs", "mono", "sort"],
   "3645": ["greedy", "heap", "sort"],
-  "3676": ["mono"]
+  "3676": ["mono"],
+  "4139": ["math", "greedy"],
+  "4140": ["hash", "window"],
+  "4141": ["dp1", "math"]
 }
