@@ -99,3 +99,1082 @@
 | 位元運算 (Bit Manipulation) | 要求 O(1) 空間找唯一數、或操作二進位位元。記住 XOR 抵銷、n & (n-1) 去掉最低位的 1、位移等技巧。 |
 | 博弈 (Game Theory) | 兩人輪流、都採最佳策略，問先手能否獲勝或最多拿多少。用 DP 記錄「目前玩家領先的分數」，或找必勝必敗的規律。 |
 | 矩陣與模擬 (Matrix & Simulation) | 題目要你照規則一步步操作，或在二維矩陣上做轉換、對角線檢查。重點在把規則與邊界條件寫清楚。 |
+
+## 演算法模板（Pseudo-code）
+
+每個題型一個模板：**一句話核心** → **pseudo-code** → **關鍵點**，最後附上寫過的例題。pseudo-code 採 Python 風格，只保留骨架，`# 註解` 是要依題目替換的地方。
+
+### 陣列、字串與雜湊
+
+#### 陣列與雜湊表 (Array & Hashing)
+
+核心：用空間換時間，把「找」從 O(n) 變 O(1)。
+
+```python
+seen = {}                         # 值 -> 索引 / 次數 / 分組
+for i, x in enumerate(nums):
+    if target - x in seen:        # 查「需要的另一半」出現過沒
+        return [seen[target - x], i]
+    seen[x] = i
+```
+
+- 分組題的 key 要「同組的元素算出來一樣」：排序後的字串、字母計數 tuple。
+- 例題：[1. Two Sum](../1.%20Two%20Sum.cpp)、[49. Group Anagrams](../49.%20Group%20Anagrams.cpp)、[128. Longest Consecutive Sequence](../128.%20Longest%20Consecutive%20Sequence.cpp)
+
+#### 字串處理 (String)
+
+核心：一次掃描，搭配計數陣列或雙指標。
+
+```python
+cnt = [0] * 26
+for c in s: cnt[ord(c) - ord('a')] += 1
+for c in t: cnt[ord(c) - ord('a')] -= 1
+return all(v == 0 for v in cnt)   # 例：判斷是否為 anagram
+```
+
+- 回文題常用「從中心往外擴」：每個位置各試一次奇數長度、一次偶數長度的中心。
+- 例題：[242. Valid Anagram](../242.%20Valid%20Anagram.cpp)、[5. Longest Palindromic Substring](../5.%20Longest%20Palindromic%20Substring.py)、[647. Palindromic Substrings](../647.%20Palindromic%20Substrings.cpp)
+
+#### 原地雜湊 / Cyclic Sort
+
+核心：值域是 1~n，就把「值 x」放回「索引 x-1」。
+
+```python
+i = 0
+while i < n:
+    j = nums[i] - 1               # nums[i] 應該待的位置
+    if 0 <= j < n and nums[i] != nums[j]:
+        nums[i], nums[j] = nums[j], nums[i]   # 換過去，i 不動繼續檢查
+    else:
+        i += 1
+for i in range(n):
+    if nums[i] != i + 1:          # 歸位失敗的位置 → 缺失 / 重複的數
+        ...
+```
+
+- 另一種寫法：看到值 x 就把 `nums[abs(x)-1]` 標成負數，之後掃到正數的位置就是缺失的數。
+- 例題：[268. Missing Number](../268.%20Missing%20Number.cpp)、[287. Find the Duplicate Number](../287.%20Find%20the%20Duplicate%20Number.cpp)、[645. Set Mismatch](../645.%20Set%20Mismatch.cpp)
+
+#### 字串匹配 (KMP / Rabin-Karp)
+
+核心：失配時不從頭比，跳到「已匹配部分的最長相同前後綴」。
+
+```python
+# lps[i] = p[:i+1] 的最長相同前後綴長度
+lps, j = [0] * m, 0
+for i in range(1, m):
+    while j > 0 and p[i] != p[j]: j = lps[j - 1]
+    if p[i] == p[j]: j += 1
+    lps[i] = j
+
+j = 0
+for i in range(n):                # 在 text 中找 pattern
+    while j > 0 and t[i] != p[j]: j = lps[j - 1]
+    if t[i] == p[j]: j += 1
+    if j == m:
+        找到，起點 = i - m + 1
+        j = lps[j - 1]
+```
+
+- Rabin-Karp：把長度 m 的視窗算成 hash，每移一格 O(1) 更新，hash 相同再逐字確認。
+
+### 指標與區間
+
+#### 雙指標 (Two Pointers)
+
+核心：利用有序性，每次移動一個指標都能排除一批不可能的答案。
+
+```python
+# 相向：已排序陣列找兩數和
+l, r = 0, n - 1
+while l < r:
+    s = nums[l] + nums[r]
+    if s == target: return [l, r]
+    elif s < target: l += 1       # 太小 → 左邊右移
+    else: r -= 1                  # 太大 → 右邊左移
+
+# 同向：原地保留符合條件的元素
+slow = 0
+for fast in range(n):
+    if 要保留 nums[fast]:
+        nums[slow] = nums[fast]; slow += 1
+```
+
+- 3Sum / 4Sum = 排序 + 固定前面幾個數 + 剩下兩個用相向雙指標，記得跳過重複值。
+- 例題：[11. Container With Most Water](../11.%20Container%20With%20Most%20Water.cpp)、[15. 3Sum](../15.%203Sum.cpp)、[18. 4Sum(KSum)](../18.%204Sum%28KSum%29.cpp)、[283. Move Zeroes](../283.%20Move%20Zeroes.cpp)
+
+#### 快慢指標 (Fast & Slow Pointers)
+
+核心：快的一次兩步、慢的一次一步，有環就一定會相遇。
+
+```python
+slow = fast = head
+while fast and fast.next:
+    slow, fast = slow.next, fast.next.next
+    if slow is fast:              # 有環
+        slow = head               # 找環的入口：一個回到起點，兩個都一次一步
+        while slow is not fast:
+            slow, fast = slow.next, fast.next
+        return slow
+# 沒環時迴圈結束，slow 停在中點
+```
+
+- 倒數第 k 個：先讓 fast 走 k 步，再兩個一起走，fast 到底時 slow 就是答案。
+- 例題：[141. Linked List Cycle](../141.%20Linked%20List%20Cycle.cpp)、[287. Find the Duplicate Number](../287.%20Find%20the%20Duplicate%20Number.cpp)、[19. Remove Nth Node From End of List](../19.%20Remove%20Nth%20Node%20From%20End%20of%20List.cpp)、[143. Reorder List](../143.%20Reorder%20List.py)
+
+#### 滑動視窗 (Sliding Window)
+
+核心：右邊一直擴張，不合法就收縮左邊，每個元素最多進出一次。
+
+```python
+left = 0
+for right in range(n):
+    把 s[right] 加進視窗狀態       # 例：cnt[s[right]] += 1
+    while 視窗不合法:
+        把 s[left] 移出視窗狀態
+        left += 1
+    ans = max(ans, right - left + 1)   # 求「最長」：收縮完後更新
+
+# 求「最短」：改成 while 視窗合法: 更新 ans = min(...)；移出 s[left]
+```
+
+- 固定長度 k 的視窗：加入 right、移出 right - k，不需要 while。
+- 「恰好 K 個」通常要換成 `atMost(K) - atMost(K-1)`。
+- 例題：[3. Longest Substring Without Repeating Characters](../3.%20Longest%20Substring%20Without%20Repeating%20Characters.py)、[76. Minimum-Window-Substring](../76.%20Minimum-Window-Substring.cpp)、[424. Longest Repeating Character Replacement](../424.%20Longest%20Repeating%20Character%20Replacement.py)、[567. Permutation in String](../567.%20Permutation%20in%20String.py)
+
+#### 前綴和 (Prefix Sum)
+
+核心：區間和 = 兩個前綴和相減，找「和為 k」就變成找「前面有沒有 pre - k」。
+
+```python
+count = {0: 1}                    # 前綴和 0 出現過 1 次（空前綴）
+pre = ans = 0
+for x in nums:
+    pre += x
+    ans += count.get(pre - k, 0)  # 有幾個起點使區間和 = k
+    count[pre] = count.get(pre, 0) + 1
+```
+
+- 0/1 個數相等：把 0 當 -1，就變成「和為 0 的最長子陣列」，hash 改存第一次出現的索引。
+- 例題：[560. Subarray Sum Equals K](../560.%20Subarray%20Sum%20Equals%20K.py)、[525. Contiguous Array](../525.%20Contiguous%20Array.cpp)、[238. Product of Array Except Self](../238.%20Product%20of%20Array%20Except%20Self.cpp)
+
+#### 區間問題 (Intervals)
+
+核心：先排序，再和「目前最後一個區間」比較。
+
+```python
+intervals.sort(key=lambda x: x[0])        # 合併：依起點排序
+res = [intervals[0]]
+for s, e in intervals[1:]:
+    if s <= res[-1][1]:                   # 重疊 → 合併
+        res[-1][1] = max(res[-1][1], e)
+    else:
+        res.append([s, e])
+```
+
+- 「最少移除 / 最多不重疊 / 最少箭數」：改成**依終點排序**，貪心保留結束最早的區間。
+- 例題：[56. Merge Intervals](../56.%20Merge%20Intervals.py)、[57. Insert Interval](../57.%20Insert%20Interval.py)、[435. Non-overlapping Intervals](../435.%20Non-overlapping%20Intervals.cpp)、[452. Minimum Number of Arrows to Burst Balloons](../452.%20Minimum%20Number%20of%20Arrows%20to%20Burst%20Balloons.cpp)
+
+#### 掃描線 / 差分陣列 (Sweep Line)
+
+核心：區間拆成「開始 +1、結束 -1」兩個事件，依時間掃過去累加。
+
+```python
+events = []
+for s, e in intervals:
+    events += [(s, +1), (e, -1)]
+events.sort()                     # 同時間時 -1 排在 +1 前（區間是 [s, e) 時）
+cur = best = 0
+for t, d in events:
+    cur += d
+    best = max(best, cur)         # 同時重疊的最大數量
+
+# 差分陣列：對 [l, r] 全部加 v
+diff[l] += v; diff[r + 1] -= v
+最後對 diff 做前綴和就是每個位置的值
+```
+
+### 堆疊、佇列與堆積
+
+#### 堆疊 (Stack)
+
+核心：遇到「開始」就 push，遇到「結束」就 pop 出最近一個來配對。
+
+```python
+pair = {')': '(', ']': '[', '}': '{'}
+stack = []
+for c in s:
+    if c in pair:
+        if not stack or stack.pop() != pair[c]: return False
+    else:
+        stack.append(c)
+return not stack
+```
+
+- 運算式求值：數字 push，遇到運算子就 pop 兩個算完再 push 回去。
+- 例題：[20. Valid Parentheses](../20.%20Valid%20Parentheses.cpp)、[150. Evaluate Reverse Polish Notation](../150.%20Evaluate%20Reverse%20Polish%20Notation.py)、[71. Simplify Path](../71.%20Simplify%20Path.cpp)
+
+#### 單調堆疊 / 單調佇列 (Monotonic Stack / Queue)
+
+核心：新元素進來時，把「再也不可能成為答案」的元素從尾端踢掉。
+
+```python
+# 下一個更大元素：stack 存索引，對應的值由底到頂遞減
+res = [-1] * n
+stack = []
+for i in range(n):
+    while stack and nums[stack[-1]] < nums[i]:
+        res[stack.pop()] = nums[i]   # i 就是被 pop 那個元素的「下一個更大」
+    stack.append(i)
+
+# 視窗最大值：deque 存索引，對應的值遞減，隊頭就是最大值
+dq = deque()
+for i in range(n):
+    while dq and nums[dq[-1]] <= nums[i]: dq.pop()
+    dq.append(i)
+    if dq[0] <= i - k: dq.popleft()       # 隊頭過期
+    if i >= k - 1: ans.append(nums[dq[0]])
+```
+
+- 環狀陣列：跑 `range(2n)`，用 `i % n` 取值。
+- 例題：[739. Daily Temperatures](../739.%20Daily%20Temperatures.cpp)、[503. Next Greater Element II](../503.%20Next%20Greater%20Element%20II.cpp)、[239. Sliding Window Maximum](../239.%20Sliding%20Window%20Maximum.cpp)、[1696. Jump Game VI](../1696.%20Jump%20Game%20VI.cpp)
+
+#### 堆積 / 優先佇列 (Heap / Priority Queue)
+
+核心：要「第 K 大」就維持一個大小 K 的**小**頂堆，堆頂就是答案。
+
+```python
+heap = []
+for x in nums:
+    heappush(heap, x)
+    if len(heap) > k: heappop(heap)   # 踢掉最小的，留下最大的 k 個
+return heap[0]                        # 第 k 大
+
+# 資料流中位數：左邊大頂堆（存負數）放較小的一半，右邊小頂堆放較大的一半
+# 每次插入後平衡，讓 len(left) == len(right) 或多 1
+```
+
+- Python 只有小頂堆，大頂堆就存 `-x`；要依多個欄位排序就存 tuple。
+- 例題：[215. Kth Largest Element in an Array ver2](../215.%20Kth%20Largest%20Element%20in%20an%20Array%20ver2.cpp)、[703. Kth Largest Element in a Stream](../703.%20Kth%20Largest%20Element%20in%20a%20Stream.py)、[295.Find-Median-from-Data-Stream](../295.Find-Median-from-Data-Stream.cpp)、[621. Task Scheduler](../621.%20Task%20Scheduler.py)
+
+### 二分搜尋與排序
+
+#### 二分搜尋 (Binary Search)
+
+核心：答案有單調性（左邊全不行、右邊全行），二分找「第一個行的位置」。
+
+```python
+lo, hi = 最小可能答案, 最大可能答案
+while lo < hi:
+    mid = (lo + hi) // 2
+    if ok(mid):        # mid 可行 → 答案在 mid 或更左
+        hi = mid
+    else:              # mid 不可行 → 答案在右邊
+        lo = mid + 1
+return lo              # 第一個 ok 的值
+```
+
+- 在陣列找值時 `ok(mid)` 就是 `nums[mid] >= target`（等同 `bisect_left`）。
+- 對答案二分：寫一個 `ok(x)` 檢查「答案是 x 時做不做得到」，通常是 O(n) 貪心。
+- 旋轉陣列：先判斷 `mid` 落在哪一段有序的部分，再決定往哪邊縮。
+- 例題：[34. Find First and Last Position of Element in Sorted Array](../34.%20Find%20First%20and%20Last%20Position%20of%20Element%20in%20Sorted%20Array.cpp)、[33. Search in Rotated Sorted Array](../33.%20Search%20in%20Rotated%20Sorted%20Array.cpp)、[875. Koko Eating Bananas](../875.%20Koko%20Eating%20Bananas.py)、[1011. Capacity To Ship Packages Within D Days](../1011.%20Capacity%20To%20Ship%20Packages%20Within%20D%20Days.cpp)
+
+#### 排序 / Quick Select / Bucket Sort
+
+核心：Quick Select 只往「第 K 個所在的那一邊」遞迴，平均 O(n)。
+
+```python
+def quick_select(l, r, k):           # 找第 k 小（k 從 0 開始）
+    pivot = nums[random(l, r)]
+    把 nums[l..r] 分成 < pivot、== pivot、> pivot 三段
+    if k 在 < 段:  return quick_select(左段, k)
+    if k 在 == 段: return pivot
+    return quick_select(右段, k)
+
+# Bucket Sort：依頻率分桶，頻率最多 n
+buckets = [[] for _ in range(n + 1)]
+for x, f in Counter(nums).items(): buckets[f].append(x)
+從頻率高的桶往低的桶取，直到取滿 k 個
+```
+
+- 例題：[215. Kth Largest Element in an Array ver2](../215.%20Kth%20Largest%20Element%20in%20an%20Array%20ver2.cpp)、[347. Top K Frequent Elements](../347.%20Top%20K%20Frequent%20Elements.cpp)、[75. Sort Colors](../75.%20Sort%20Colors.cpp)
+
+#### 有序集合 (Ordered Set / TreeMap)
+
+核心：邊插入邊維持排序，O(log n) 查前驅 / 後繼。
+
+```python
+from sortedcontainers import SortedList
+sl = SortedList()
+for x in nums:
+    i = sl.bisect_left(x - t)          # 第一個 >= x - t 的元素
+    if i < len(sl) and sl[i] <= x + t: return True
+    sl.add(x)
+    if len(sl) > k: sl.remove(舊元素)   # 維持視窗大小
+```
+
+- C++ 對應：`set / multiset` 的 `lower_bound`、`upper_bound`。
+- 例題：[220.Contains-Duplicate-III](../220.Contains-Duplicate-III.cpp)、[729. My Calendar](../729.%20My%20Calendar.cpp)、[715.Range-Module](../715.Range-Module.cpp)
+
+### 鏈結串列與設計
+
+#### 鏈結串列 (Linked List)
+
+核心：dummy head 處理頭節點變動；改指標前先存好 `next`。
+
+```python
+# 反轉
+prev, cur = None, head
+while cur:
+    nxt = cur.next      # 1. 先存下一個
+    cur.next = prev     # 2. 反轉指標
+    prev, cur = cur, nxt
+return prev
+
+# dummy：頭節點可能被刪掉或改變時
+dummy = ListNode(0, head)
+cur = dummy
+... 操作 cur.next ...
+return dummy.next
+```
+
+- 重排、回文：快慢指標找中點 → 反轉後半段 → 合併或比較。
+- 例題：[206. Reverse Linked List](../206.%20Reverse%20Linked%20List.cpp)、[21. Merge Two Sorted Lists](../21.%20Merge%20Two%20Sorted%20Lists.cpp)、[143. Reorder List](../143.%20Reorder%20List.py)、[234. Palindrome Linked List](../234.%20Palindrome%20Linked%20List.cpp)
+
+#### 資料結構設計 (Design)
+
+核心：先列出每個操作要求的複雜度，再挑能同時滿足的組合。
+
+```
+需要的操作                         → 結構
+O(1) 查找                          → Hash Map
+O(1) 刪除中間 + 維持順序           → Hash Map + 雙向鏈結串列（LRU）
+O(1) 刪除 + O(1) 隨機取            → Hash Map(值 -> 索引) + 陣列，刪除時和最後一個交換
+O(1) 取最小值                      → Stack 每格多存「目前最小」
+取最大 / 最小、可插入               → Heap
+有序查詢（前驅、後繼、區間）        → Ordered Set / 二分搜尋
+```
+
+- 例題：[146. LRU Cache](../146.%20LRU%20Cache.py)、[155. Min Stack](../155.%20Min%20Stack.cpp)、[380. Insert Delete GetRandom O(1)](../380.%20Insert%20Delete%20GetRandom%20O%281%29.cpp)、[295.Find-Median-from-Data-Stream](../295.Find-Median-from-Data-Stream.cpp)
+
+### 樹
+
+#### 二元樹遍歷 (Tree DFS / BFS)
+
+核心：DFS 想「我需要左右子樹回傳什麼」；BFS 用 queue 一次處理一層。
+
+```python
+# DFS（後序）：子樹回傳資訊，自己組合
+def dfs(node):
+    if not node: return 基本值
+    L = dfs(node.left)
+    R = dfs(node.right)
+    return 用 L、R、node.val 組出答案     # 例：1 + max(L, R) 是深度
+
+# BFS：逐層
+q = deque([root])
+while q:
+    for _ in range(len(q)):              # 這一層有幾個就處理幾個
+        node = q.popleft()
+        處理 node
+        if node.left: q.append(node.left)
+        if node.right: q.append(node.right)
+```
+
+- 需要「從根往下傳」的資訊（路徑和、深度）就當參數傳進去（前序）。
+- 例題：[104. Maximum Depth of Binary Tree](../104.%20Maximum%20Depth%20of%20Binary%20Tree.cpp)、[226. Invert Binary Tree](../226.%20Invert%20Binary%20Tree.cpp)、[236. Lowest Common Ancestor of a Binary Tree(ver2)](../236.%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree%28ver2%29.cpp)、[637. Average of Levels in Binary Tree](../637.%20Average%20of%20Levels%20in%20Binary%20Tree.cpp)
+
+#### 二元搜尋樹 (BST)
+
+核心：中序遍歷是遞增序列；比根小往左、比根大往右。
+
+```python
+# 中序遍歷 = 由小到大
+def inorder(node):
+    if not node: return
+    inorder(node.left)
+    處理 node.val          # 第 K 小、檢查遞增、相鄰最小差
+    inorder(node.right)
+
+# 搜尋 / LCA：依大小決定走哪邊
+while node:
+    if p.val < node.val and q.val < node.val: node = node.left
+    elif p.val > node.val and q.val > node.val: node = node.right
+    else: return node      # 分岔點就是 LCA
+```
+
+- 例題：[230. Kth Smallest Element in a BST](../230.%20Kth%20Smallest%20Element%20in%20a%20BST.cpp)、[235. Lowest Common Ancestor of a Binary Search Tree](../235.%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Search%20Tree.cpp)、[530. Minimum Absolute Difference in BST](../530.%20Minimum%20Absolute%20Difference%20in%20BST.cpp)、[669. Trim a Binary Search Tree](../669.%20Trim%20a%20Binary%20Search%20Tree.cpp)
+
+#### 樹形 DP (Tree DP)
+
+核心：每個節點回傳「多個狀態」給父節點，同時用全域變數記錄經過自己的最佳解。
+
+```python
+best = -inf
+def dfs(node):
+    if not node: return 0
+    L = max(dfs(node.left), 0)      # 負的就不要
+    R = max(dfs(node.right), 0)
+    best = max(best, node.val + L + R)   # 以 node 為轉折點的路徑
+    return node.val + max(L, R)          # 往上只能帶一條邊
+```
+
+- 回傳值 ≠ 答案：回傳的是「能接給父節點」的部分，答案另外更新。
+- 詳見下方「DP 詳解 › 樹形 DP」。
+- 例題：[124. Binary Tree Maximum Path Sum](../124.%20Binary%20Tree%20Maximum%20Path%20Sum.cpp)、[543. Diameter of Binary Tree](../543.%20Diameter%20of%20Binary%20Tree.cpp)、[337. House Robber III](../337.%20House%20Robber%20III.cpp)
+
+#### 前綴樹 (Trie)
+
+核心：每個節點是一個字元，從根往下走就是前綴。
+
+```python
+class TrieNode:
+    children = {}          # 字元 -> TrieNode
+    is_end = False
+
+def insert(word):
+    node = root
+    for c in word:
+        node = node.children.setdefault(c, TrieNode())
+    node.is_end = True
+
+def search(word):          # startsWith 就是最後不檢查 is_end
+    node = root
+    for c in word:
+        if c not in node.children: return False
+        node = node.children[c]
+    return node.is_end
+```
+
+- 萬用字元 `.`：遇到時對所有 children 遞迴。
+- 網格找多個單字：把字典建成 Trie，DFS 網格時同步在 Trie 上走，走不下去就剪枝。
+- 例題：[208. Implement Trie (Prefix Tree)](../208.%20Implement%20Trie%20%28Prefix%20Tree%29.cpp)、[211. Design Add and Search Words Data Structure](../211.%20Design%20Add%20and%20Search%20Words%20Data%20Structure.py)、[212. Word Search II](../212.%20Word%20Search%20II.py)
+
+#### 線段樹 / 樹狀陣列 (Segment Tree / BIT)
+
+核心：把區間拆成 O(log n) 段預先算好的區塊。只需要「單點修改 + 前綴和」時，用 BIT 最短。
+
+```python
+# BIT（索引從 1 開始）
+def update(i, delta):
+    while i <= n:
+        tree[i] += delta
+        i += i & -i            # 往上更新負責 i 的區塊
+def query(i):                  # 前綴和 nums[1..i]
+    s = 0
+    while i > 0:
+        s += tree[i]
+        i -= i & -i
+    return s
+區間和 [l, r] = query(r) - query(l - 1)
+```
+
+- 要區間最值或區間修改時才需要線段樹。
+- 例題：[307. Range Sum Query - Mutable](../307.%20Range%20Sum%20Query%20-%20Mutable.cpp)
+
+### 圖
+
+#### 圖的遍歷 (Graph / Grid DFS & BFS)
+
+核心：走過就標記，每個點只處理一次。
+
+```python
+def dfs(r, c):
+    if 出界 or grid[r][c] != '1': return
+    grid[r][c] = '#'                     # 標記已拜訪（或用 visited set）
+    for dr, dc in [(1,0), (-1,0), (0,1), (0,-1)]:
+        dfs(r + dr, c + dc)
+
+for r in range(R):
+    for c in range(C):
+        if grid[r][c] == '1':
+            islands += 1; dfs(r, c)
+```
+
+- 「被包圍、能流到邊界」：反過來從邊界出發 DFS，標記到不了的就是答案。
+- 二分圖：DFS / BFS 染色，鄰居同色就不是二分圖。
+- 例題：[200. Number of Islands](../200.%20Number%20of%20Islands.py)、[695. Max Area of Island](../695.%20Max%20Area%20of%20Island.py)、[130. Surrounded Regions](../130.%20Surrounded%20Regions.py)、[417. Pacific Atlantic Water Flow](../417.%20Pacific%20Atlantic%20Water%20Flow.py)、[785. Is Graph Bipartite?](../785.%20Is%20Graph%20Bipartite%3F.cpp)
+
+#### BFS 最短路徑 (無權重)
+
+核心：BFS 一層一層往外擴，第一次碰到終點時的層數就是最短距離。
+
+```python
+q = deque(所有起點)               # 多源：全部起點一起放進去
+visited = set(所有起點)
+steps = 0
+while q:
+    for _ in range(len(q)):
+        node = q.popleft()
+        if node == target: return steps
+        for nxt in neighbors(node):
+            if nxt not in visited:
+                visited.add(nxt)      # 放進 queue 時就標記，避免重複加入
+                q.append(nxt)
+    steps += 1
+return -1
+```
+
+- 例題：[994. Rotting Oranges](../994.%20Rotting%20Oranges.py)、[1091. Shortest Path in Binary Matrix](../1091.%20Shortest%20Path%20in%20Binary%20Matrix.py)、[127. Word Ladder](../127.%20Word%20Ladder.py)
+
+#### 拓撲排序 (Topological Sort)
+
+核心：不斷拿掉「沒有前置條件（入度 0）」的點。
+
+```python
+indeg = [0] * n
+for a, b in edges:                # b -> a（先修 b 才能修 a）
+    adj[b].append(a); indeg[a] += 1
+q = deque(i for i in range(n) if indeg[i] == 0)
+order = []
+while q:
+    u = q.popleft(); order.append(u)
+    for v in adj[u]:
+        indeg[v] -= 1
+        if indeg[v] == 0: q.append(v)
+return order if len(order) == n else []   # 少於 n 個 → 有環
+```
+
+- 例題：[207. Course Schedule](../207.%20Course%20Schedule.cpp)、[210. Course Schedule II](../210.%20Course%20Schedule%20II.cpp)
+
+#### 並查集 (Union Find)
+
+核心：每個集合選一個代表，`find` 找代表、`union` 把兩個代表接起來。
+
+```python
+parent = list(range(n))
+def find(x):
+    if parent[x] != x:
+        parent[x] = find(parent[x])   # 路徑壓縮
+    return parent[x]
+def union(a, b):
+    ra, rb = find(a), find(b)
+    if ra == rb: return False         # 本來就連通 → 這條邊造成環
+    parent[ra] = rb
+    return True
+```
+
+- 連通塊數量 = n − 成功 union 的次數。
+- 例題：[684. Redundant Connection](../684.%20Redundant%20Connection.cpp)
+
+#### 加權最短路徑 (Dijkstra / Bellman-Ford)
+
+核心：Dijkstra 每次從 heap 拿「目前最近」的點，確定它的最短距離；Bellman-Ford 把所有邊鬆弛 K 輪。
+
+```python
+# Dijkstra（權重不可為負）
+dist = {src: 0}
+pq = [(0, src)]
+while pq:
+    d, u = heappop(pq)
+    if d > dist[u]: continue          # 舊資料，跳過
+    for v, w in adj[u]:
+        if d + w < dist.get(v, inf):
+            dist[v] = d + w
+            heappush(pq, (d + w, v))
+
+# Bellman-Ford（最多 K 次轉機 = 最多 K+1 條邊）
+dist = [inf] * n; dist[src] = 0
+for _ in range(K + 1):
+    tmp = dist[:]                     # 用上一輪的結果，避免同一輪連續走多條邊
+    for u, v, w in edges:
+        tmp[v] = min(tmp[v], dist[u] + w)
+    dist = tmp
+```
+
+- 例題：[743. Network Delay Time](../743.%20Network%20Delay%20Time.py)、[787. Cheapest Flights Within K Stops](../787.%20Cheapest%20Flights%20Within%20K%20Stops.py)
+
+#### 最小生成樹 (MST: Prim / Kruskal)
+
+核心：Kruskal 從最便宜的邊開始挑，會成環就跳過。
+
+```python
+# Kruskal
+edges.sort(key=lambda e: e.w)
+total = used = 0
+for u, v, w in edges:
+    if union(u, v):                   # 不成環才選
+        total += w; used += 1
+        if used == n - 1: break
+
+# Prim：從任一點出發，heap 存 (邊權, 點)，每次拿最便宜且未加入的點
+```
+
+- 稠密圖（任兩點都有邊，例如給一堆座標）用 Prim 比較好。
+- 例題：[1584. Min Cost to Connect All Points](../1584.%20Min%20Cost%20to%20Connect%20All%20Points.py)
+
+#### 進階圖論 (Euler Path / Tarjan)
+
+核心：Euler Path 邊走邊刪邊，走到死路才記錄；Tarjan 看子樹能不能繞回祖先。
+
+```python
+# Hierholzer：每條邊恰好走一次
+def dfs(u):
+    while adj[u]:
+        v = adj[u].pop()      # 用掉這條邊
+        dfs(v)
+    path.append(u)            # 後序加入
+path.reverse()
+
+# Tarjan 找橋
+def dfs(u, parent):
+    disc[u] = low[u] = timer; timer += 1
+    for v in adj[u]:
+        if v == parent: continue
+        if v 未拜訪:
+            dfs(v, u)
+            low[u] = min(low[u], low[v])
+            if low[v] > disc[u]: (u, v) 是橋   # v 的子樹繞不回 u 以上
+        else:
+            low[u] = min(low[u], disc[v])
+```
+
+### 搜尋與分治
+
+#### 回溯 (Backtracking)
+
+核心：做選擇 → 遞迴 → 撤銷選擇，把所有可能走過一遍。
+
+```python
+res, path = [], []
+def backtrack(start):
+    if 達成條件:
+        res.append(path[:]); return       # 記得複製
+    for i in range(start, n):
+        if i > start and nums[i] == nums[i-1]: continue   # 去重（需先排序）
+        if 不可能成功: break                                # 剪枝
+        path.append(nums[i])
+        backtrack(i + 1)                  # 可重複選同一個 → 傳 i
+        path.pop()
+```
+
+| 題型 | 差別 |
+|---|---|
+| 子集 / 組合 | 用 `start` 避免回頭選，每個節點（子集）或達到長度（組合）就收集 |
+| 排列 | 不用 `start`，改用 `used[i]` 記錄哪些已經用過 |
+| 元素可重複選 | 遞迴傳 `i` 而不是 `i + 1` |
+| 輸入有重複值 | 先排序，同一層跳過相同的值 |
+
+- 例題：[78. Subsets](../78.%20Subsets.py)、[46. Permutations](../46.%20Permutations.py)、[39. Combination Sum](../39.%20Combination%20Sum.py)、[40. Combination Sum II](../40.%20Combination%20Sum%20II.py)、[90. Subsets II](../90.%20Subsets%20II.py)、[79. Word Search](../79.%20Word%20Search.py)
+
+#### 分治 (Divide and Conquer)
+
+核心：切開 → 各自解 → 合併。
+
+```python
+def solve(lo, hi):
+    if lo > hi: return 基本值
+    mid = 選切點                 # 中點、根節點位置、運算子位置
+    left = solve(lo, mid - 1)
+    right = solve(mid + 1, hi)
+    return 合併(left, right, mid)
+```
+
+- 用前序 + 中序建樹：前序第一個是根，用 hash 查根在中序的位置，左右分開遞迴。
+- 例題：[105. Construct Binary Tree from Preorder and Inorder Traversal](../105.%20Construct%20Binary%20Tree%20from%20Preorder%20and%20Inorder%20Traversal.cpp)、[108. Convert Sorted Array to Binary Search Tree](../108.%20Convert%20Sorted%20Array%20to%20Binary%20Search%20Tree.cpp)、[241. Different Ways to Add Parentheses](../241.%20Different%20Ways%20to%20Add%20Parentheses.cpp)
+
+### 貪心、數學與位元
+
+#### 貪心 (Greedy)
+
+核心：每一步選當下最好的，並且能說明「換成其他選擇不會更好」。
+
+```python
+# 跳躍遊戲：維護目前能到達的最遠位置
+far = 0
+for i in range(n):
+    if i > far: return False      # 走不到 i
+    far = max(far, i + nums[i])
+return True
+
+# 最少跳幾次：BFS 的概念，[目前這一跳的範圍] 走完才 +1
+jumps = end = far = 0
+for i in range(n - 1):
+    far = max(far, i + nums[i])
+    if i == end:
+        jumps += 1; end = far
+```
+
+- 想不出貪心策略時，先考慮 DP；能證明「局部最佳 = 全域最佳」才用貪心。
+- 例題：[55. Jump Game](../55.%20Jump%20Game.py)、[45. Jump Game II](../45.%20Jump%20Game%20II.py)、[134. Gas Station](../134.%20Gas%20Station.py)、[763. Partition Labels](../763.%20Partition%20Labels.cpp)、[621. Task Scheduler](../621.%20Task%20Scheduler.py)
+
+#### 數學 (Math & Number Theory)
+
+```python
+gcd(a, b) = a if b == 0 else gcd(b, a % b)
+
+# 埃氏篩：找 < n 的所有質數
+is_prime = [True] * n
+for i in range(2, int(n ** 0.5) + 1):
+    if is_prime[i]:
+        for j in range(i * i, n, i): is_prime[j] = False
+
+# 快速冪 x^n
+res = 1
+while n:
+    if n & 1: res *= x
+    x *= x
+    n >>= 1
+```
+
+- 斜率當 hash key 時，用約分後的 `(dy/g, dx/g)` 避免浮點誤差。
+- 例題：[204. Count Primes](../204.%20Count%20Primes.cpp)、[149. Max Points on a Line](../149.%20Max%20Points%20on%20a%20Line.cpp)、[172. Factorial Trailing Zeroes](../172.%20Factorial%20Trailing%20Zeroes.cpp)
+
+#### 位元運算 (Bit Manipulation)
+
+```
+x ^ x = 0, x ^ 0 = x       → 全部 XOR 起來，成對的會抵銷
+n & (n - 1)                → 去掉最低位的 1（數 1 的個數、判斷 2 的冪）
+n & -n                     → 只留最低位的 1（分組、BIT）
+(n >> i) & 1               → 第 i 位
+mask 枚舉子集：for mask in range(1 << n)
+```
+
+- 例題：[136. Single Number](../136.%20Single%20Number.cpp)、[260. Single Number III](../260.%20Single%20Number%20III.cpp)、[338. Counting Bits](../338.%20Counting%20Bits.cpp)、[461. Hamming Distance](../461.%20Hamming%20Distance.cpp)
+
+#### 博弈 (Game Theory)
+
+核心：`dp` 記「目前輪到的人」能領先對手多少，對手的領先就是自己的落後。
+
+```python
+# 兩端取數：dp[i][j] = 在 nums[i..j] 中，先手比後手多拿多少
+dp[i][i] = nums[i]
+dp[i][j] = max(nums[i] - dp[i+1][j], nums[j] - dp[i][j-1])
+先手贏 ⇔ dp[0][n-1] >= 0
+```
+
+- 屬於區間 DP 的一種，詳見下方「DP 詳解 › 區間 DP」。
+
+#### 矩陣與模擬 (Matrix & Simulation)
+
+```python
+# 方向陣列：右、下、左、上（螺旋走訪時撞牆就換下一個方向）
+dirs = [(0,1), (1,0), (0,-1), (-1,0)]
+
+# 順時針旋轉 90° = 轉置 + 每列反轉
+for i in range(n):
+    for j in range(i + 1, n): m[i][j], m[j][i] = m[j][i], m[i][j]
+for row in m: row.reverse()
+
+# 二維 ↔ 一維索引：idx = r * C + c，r, c = divmod(idx, C)
+```
+
+- 例題：[74. Search a 2D Matrix](../74.%20Search%20a%202D%20Matrix.py)、[566. Reshape the Matrix](../566.%20Reshape%20the%20Matrix.cpp)、[766. Toeplitz Matrix](../766.%20Toeplitz%20Matrix.cpp)
+
+---
+
+## DP 詳解：種類與選擇
+
+### DP 五步驟
+
+不管哪一種 DP，都照這五步寫：
+
+1. **定義狀態**：`dp[...]` 代表什麼？用一句中文講清楚（例如「以 i 結尾的最長遞增子序列長度」）。
+2. **轉移式**：最後一步有哪些選擇？`dp[i]` 由哪些更小的狀態組成？
+3. **初始值**：最小的子問題答案是什麼？不可能的狀態設成 `inf` / `-inf` / `0`。
+4. **計算順序**：確保算 `dp[i]` 時，它依賴的狀態都已經算好。
+5. **答案位置**：是 `dp[n]`、`dp[n-1]`，還是 `max(dp)`？
+
+想不出表格時，先寫**遞迴 + 記憶化**（top-down），再改成表格（bottom-up）：
+
+```python
+@cache
+def f(狀態):
+    if 基本情況: return 基本值
+    return best(f(下一個狀態) + 代價 for 每個選擇)
+```
+
+### 先判斷是哪一種 DP
+
+| 題目長什麼樣子 | 用哪種 DP |
+|---|---|
+| 一個序列，答案由「前面的位置」推出 | **線性 DP** |
+| ↳ 只看前 1~2 格（爬樓梯、打家劫舍） | A. 前幾格型 |
+| ↳ 要看前面所有 j < i（LIS、Word Break） | B. 枚舉前一個位置型 |
+| ↳ 問「連續子陣列」的最大和 / 最大乘積 | C. 以 i 結尾型 |
+| 二維網格，只能往右 / 往下走 | **網格 DP** |
+| 兩個字串 / 兩個序列互相比較 | **雙序列 DP** |
+| 從物品中挑一些，湊到某個總和 / 容量 | **背包 DP** |
+| ↳ 每個物品最多用一次 | 0/1 背包 |
+| ↳ 每個物品可以用無限次 | 完全背包 |
+| ↳ 問「排列數」（順序不同算不同種） | 外圈容量、內圈物品 |
+| 每一步處於幾種「身分」之一，身分之間有轉換規則 | **狀態機 DP** |
+| 答案取決於「怎麼切 / 合併子區間 [i, j]」 | **區間 DP** |
+| 輸入是樹，節點的答案由子樹決定 | **樹形 DP** |
+| n ≤ 20，要記住「哪些已經用過」 | **狀態壓縮 DP** |
+
+### 一覽表
+
+| 種類 | 狀態定義 | 轉移（簡寫） | 計算順序 | 複雜度 |
+|---|---|---|---|---|
+| 線性 A 前幾格 | `dp[i]` = 前 i 個的答案 | `dp[i-1]`、`dp[i-2]` | i 從小到大 | O(n)，可壓成 O(1) 空間 |
+| 線性 B 枚舉 j | `dp[i]` = 以 i 結尾 / 前 i 個的答案 | 所有 `dp[j], j < i` | i 外圈、j 內圈 | O(n²) |
+| 線性 C 以 i 結尾 | `cur` = 以 i 結尾的最佳子陣列 | `max(x, cur + x)` | 一次掃描 | O(n)，O(1) 空間 |
+| 網格 | `dp[i][j]` = 走到 (i, j) 的答案 | 上方、左方 | 列由上到下、行由左到右 | O(mn) |
+| 雙序列 | `dp[i][j]` = `s[:i]` 和 `t[:j]` 的答案 | 左上、上、左 | 同網格 | O(mn) |
+| 0/1 背包 | `dp[c]` = 容量 c 的答案 | `dp[c - w]` | 物品外圈、容量**倒序** | O(n·C) |
+| 完全背包 | `dp[c]` = 容量 c 的答案 | `dp[c - w]` | 物品外圈、容量**正序** | O(n·C) |
+| 狀態機 | 每個狀態一個變數 | 依狀態轉換圖 | 一次掃描 | O(n·狀態數) |
+| 區間 | `dp[i][j]` = 區間 [i, j] 的答案 | 枚舉切點 k | 區間長度由短到長 | O(n³) 或 O(n²) |
+| 樹形 | 每個節點回傳 tuple | 左右子樹的回傳值 | 後序 DFS | O(n) |
+| 狀態壓縮 | `dp[mask][i]` | 加入一個新元素 | mask 由小到大 | O(2ⁿ·n²) |
+
+### 1. 線性 DP
+
+#### A. 前幾格型
+
+`dp[i]` 只依賴 `dp[i-1]`、`dp[i-2]` 這些固定的前幾格。
+
+```python
+dp[0], dp[1] = 基本值
+for i in range(2, n + 1):
+    dp[i] = f(dp[i-1], dp[i-2])
+
+# 爬樓梯：dp[i] = dp[i-1] + dp[i-2]
+# 打家劫舍：dp[i] = max(dp[i-1],              # 不偷 i
+#                       dp[i-2] + nums[i])     # 偷 i
+# 解碼：dp[i] = (一位數合法 ? dp[i-1] : 0) + (兩位數合法 ? dp[i-2] : 0)
+```
+
+- 只用到前兩格 → 用兩個變數取代陣列，空間 O(1)。
+- 環狀（頭尾相鄰）：拆成「不含頭」和「不含尾」兩次線性 DP 取較大。
+- 例題：[70. Climbing Stairs](../70.%20Climbing%20Stairs.cpp)、[198. House Robber](../198.%20House%20Robber.cpp)、[213. House Robber II](../213.%20House%20Robber%20II.cpp)、[91. Decode Ways](../91.%20Decode%20Ways.cpp)
+
+#### B. 枚舉前一個位置型
+
+`dp[i]` 要看「前面任何一個 j」能不能接過來。
+
+```python
+for i in range(n):
+    for j in range(i):
+        if j 可以接到 i:
+            dp[i] = best(dp[i], dp[j] + 代價)
+
+# LIS：dp[i] = 以 nums[i] 結尾的最長遞增子序列
+#      if nums[j] < nums[i]: dp[i] = max(dp[i], dp[j] + 1)；答案 = max(dp)
+# Word Break：dp[i] = s[:i] 能否被切開
+#      dp[i] = any(dp[j] and s[j:i] in words)
+# Perfect Squares：j 改成枚舉平方數 → dp[i] = min(dp[i - k*k] + 1)
+```
+
+- LIS 可以優化成 O(n log n)：`tails[k]` = 長度 k+1 的遞增子序列最小結尾，每個數用 `bisect_left` 取代或接上。
+- 例題：[300. Longest Increasing Subsequence](../300.%20Longest%20Increasing%20Subsequence.cpp)、[139. Word Break](../139.%20Word%20Break.cpp)、[279. Perfect Squares](../279.%20Perfect%20Squares.cpp)、[646. Maximum Length of Pair Chain](../646.%20Maximum%20Length%20of%20Pair%20Chain.cpp)
+
+#### C. 以 i 結尾型（連續子陣列）
+
+題目要「連續」時，定義成「**必須以 i 結尾**」，答案取全部 i 的最佳值。
+
+```python
+# 最大子陣列和（Kadane）
+cur = best = nums[0]
+for x in nums[1:]:
+    cur = max(x, cur + x)        # 接在前面 or 從自己重新開始
+    best = max(best, cur)
+
+# 最大子陣列乘積：負數會讓最大變最小，所以最大、最小都要記
+mx = mn = best = nums[0]
+for x in nums[1:]:
+    mx, mn = max(x, mx * x, mn * x), min(x, mx * x, mn * x)
+    best = max(best, mx)
+```
+
+- 例題：[53. Maximum Subarray](../53.%20Maximum%20Subarray.cpp)、[152. Maximum Product Subarray](../152.%20Maximum%20Product%20Subarray.py)、[413. Arithmetic Slices](../413.%20Arithmetic%20Slices.cpp)
+
+### 2. 網格 DP
+
+只能往右或往下走，所以 `(i, j)` 只會從上面或左邊來。
+
+```python
+dp[0][0] = grid[0][0]
+第一列、第一行只有一個方向可以來，先填好
+for i in range(1, m):
+    for j in range(1, n):
+        dp[i][j] = dp[i-1][j] + dp[i][j-1]                        # 路徑數
+        # 或 dp[i][j] = min(dp[i-1][j], dp[i][j-1]) + grid[i][j]  # 最小路徑和
+```
+
+- 空間壓縮：只保留一列 `dp[j]`，`dp[j] = dp[j] (上) + dp[j-1] (左)`。
+- 例題：[62. Unique Paths](../62.%20Unique%20Paths.cpp)、[64. Minimum Path Sum](../64.%20Minimum%20Path%20Sum.cpp)
+
+### 3. 雙序列 DP
+
+兩個字串互相比較，`dp[i][j]` 看兩邊的最後一個字元 `s[i-1]`、`t[j-1]`。
+
+```python
+dp = [[0] * (n + 1) for _ in range(m + 1)]   # 多一格代表空字串
+初始化 dp[0][j]、dp[i][0]                    # 其中一邊是空字串時的答案
+for i in range(1, m + 1):
+    for j in range(1, n + 1):
+        if s[i-1] == t[j-1]:
+            dp[i][j] = dp[i-1][j-1] + ...    # 最後一個字元配對成功
+        else:
+            dp[i][j] = 從 dp[i-1][j]（丟掉 s 的）、dp[i][j-1]（丟掉 t 的）、
+                          dp[i-1][j-1]（兩個都處理掉）挑一個
+```
+
+| 題目 | 相等時 | 不相等時 | 初始值 |
+|---|---|---|---|
+| LCS 最長公共子序列 | `dp[i-1][j-1] + 1` | `max(dp[i-1][j], dp[i][j-1])` | 全 0 |
+| 編輯距離 | `dp[i-1][j-1]` | `1 + min(刪 dp[i-1][j], 插 dp[i][j-1], 換 dp[i-1][j-1])` | `dp[i][0] = i`, `dp[0][j] = j` |
+| 兩字串刪除成相同 | `dp[i-1][j-1]` | `1 + min(dp[i-1][j], dp[i][j-1])` | 同編輯距離 |
+
+- 正規表達式 / 萬用字元匹配也是這個框架，只是 `*` 要多考慮「匹配 0 次」和「匹配多次」。
+- 例題：[1143. Longest Common Subsequence](../1143.%20Longest%20Common%20Subsequence.cpp)、[72. Edit Distance](../72.%20Edit%20Distance.cpp)、[583. Delete Operation for Two Strings](../583.%20Delete%20Operation%20for%20Two%20Strings.cpp)、[10. Regular Expression Matching](../10.%20Regular%20Expression%20Matching.cpp)
+
+### 4. 背包 DP
+
+從物品中挑一些，讓總和「剛好 / 不超過」目標。**dp 的索引是容量（目標值），不是物品**。
+
+```python
+# 0/1 背包：每個物品最多用一次 → 容量倒序（避免同一個物品被用兩次）
+for w in items:
+    for c in range(target, w - 1, -1):
+        dp[c] = 合併(dp[c], dp[c - w])
+
+# 完全背包：每個物品可以用無限次 → 容量正序（允許重複使用）
+for w in items:
+    for c in range(w, target + 1):
+        dp[c] = 合併(dp[c], dp[c - w])
+
+# 求排列數（順序不同算不同種）→ 外圈容量、內圈物品
+for c in range(1, target + 1):
+    for w in items:
+        if c >= w: dp[c] += dp[c - w]
+```
+
+依「題目問什麼」決定初始值和合併方式：
+
+| 問題 | 初始值 | 合併 |
+|---|---|---|
+| 能不能湊到 | `dp[0] = True`，其餘 `False` | `dp[c] or dp[c-w]` |
+| 有幾種方法 | `dp[0] = 1`，其餘 `0` | `dp[c] + dp[c-w]` |
+| 最少用幾個 | `dp[0] = 0`，其餘 `inf` | `min(dp[c], dp[c-w] + 1)` |
+| 最大價值 | 全 `0` | `max(dp[c], dp[c-w] + value)` |
+
+- 很多題要先**轉換**成背包：切成兩個等和子集 → 湊出 `sum/2`；加正負號湊 target → 湊出 `(sum + target) / 2`。
+- 容量有兩個維度（例如 0 的個數和 1 的個數）→ `dp[i][j]`，兩個維度都倒序。
+- 例題：[416. Partition Equal Subset Sum](../416.%20Partition%20Equal%20Subset%20Sum.cpp)、[494. Target Sum](../494.%20Target%20Sum.cpp)、[474. Ones and Zeroes](../474.%20Ones%20and%20Zeroes.cpp)（0/1）；[322. Coin Change](../322.%20Coin%20Change.cpp)、[518. Coin Change 2](../518.%20Coin%20Change%202.cpp)（完全）；[377. Combination Sum IV](../377.%20Combination%20Sum%20IV.cpp)（排列數）
+
+### 5. 狀態機 DP
+
+每天處於幾種狀態之一，先畫出狀態轉換圖，每個狀態一個變數。
+
+```
+         買入 (-price)
+  不持有 ──────────────→ 持有
+    ↑  ←──────────────    │
+    │     賣出 (+price)    │
+    └── 什麼都不做 ──┘ └── 什麼都不做
+```
+
+```python
+# 不限次數買賣
+hold, free = -inf, 0
+for p in prices:
+    hold, free = (max(hold, free - p),   # 繼續持有 / 今天買
+                  max(free, hold + p))   # 繼續空手 / 今天賣
+return free
+
+# 含冷凍期：多一個 cooldown 狀態（賣出隔天不能買）
+hold, sold, rest = -inf, -inf, 0
+for p in prices:
+    hold, sold, rest = max(hold, rest - p), hold + p, max(rest, sold)
+return max(sold, rest)
+
+# 最多 K 次交易：buy[k]、sell[k] 各一組
+for p in prices:
+    for k in range(1, K + 1):
+        buy[k]  = max(buy[k],  sell[k-1] - p)
+        sell[k] = max(sell[k], buy[k] + p)
+```
+
+- 手續費：賣出時 `hold + p - fee`。
+- 同一天的新舊值會互相影響時，用 tuple 一次賦值或先存 `prev_*`。
+- 例題：[121. Best Time to Buy and Sell Stock](../121.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock.cpp)、[122. Best Time to Buy and Sell Stock II](../122.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20II.cpp)、[123. Best Time to Buy and Sell Stock III](../123.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20III.cpp)、[188. Best Time to Buy and Sell Stock IV](../188.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20IV.cpp)、[309. Best Time to Buy and Sell Stock with Cooldown](../309.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Cooldown.cpp)、[714. Best Time to Buy and Sell Stock with Transaction Fee](../714.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Transaction%20Fee.cpp)
+
+### 6. 區間 DP
+
+答案取決於區間 `[i, j]` 怎麼切。**大區間依賴小區間**，所以從短的區間算到長的。
+
+```python
+# 枚舉切點型（戳氣球、合併石頭、加括號）
+for length in range(2, n + 1):
+    for i in range(n - length + 1):
+        j = i + length - 1
+        for k in range(i, j):
+            dp[i][j] = best(dp[i][j], dp[i][k] + dp[k+1][j] + cost(i, k, j))
+
+# 兩端收縮型（回文）：i 由大到小、j 由小到大，保證 dp[i+1][j-1] 先算好
+for i in range(n - 1, -1, -1):
+    dp[i][i] = 1
+    for j in range(i + 1, n):
+        if s[i] == s[j]: dp[i][j] = dp[i+1][j-1] + 2                # 最長回文子序列
+        else:            dp[i][j] = max(dp[i+1][j], dp[i][j-1])
+```
+
+- 回文子字串（連續）：`isPal[i][j] = s[i] == s[j] and (j - i < 2 or isPal[i+1][j-1])`。
+- 博弈題（兩端取數）也是兩端收縮型。
+- 例題：[241. Different Ways to Add Parentheses](../241.%20Different%20Ways%20to%20Add%20Parentheses.cpp)、[647. Palindromic Substrings](../647.%20Palindromic%20Substrings.cpp)、[5. Longest Palindromic Substring](../5.%20Longest%20Palindromic%20Substring.py)
+
+### 7. 樹形 DP
+
+在樹上做 DP，每個節點回傳「多個狀態」，父節點用子節點的狀態算自己的。
+
+```python
+def dfs(node):
+    if not node: return (0, 0)
+    L = dfs(node.left)
+    R = dfs(node.right)
+    rob     = node.val + L[1] + R[1]       # 偷 node → 子節點都不能偷
+    not_rob = max(L) + max(R)              # 不偷 node → 子節點自由選
+    return (rob, not_rob)
+return max(dfs(root))
+```
+
+- 「路徑」類（最大路徑和、直徑）：回傳「往下的一條鏈」，在節點上把左右兩條鏈接起來更新全域答案。
+- 一般的樹（不只二元樹）：用鄰接表，DFS 時傳 `parent` 避免走回頭。
+- 例題：[337. House Robber III](../337.%20House%20Robber%20III.cpp)、[124. Binary Tree Maximum Path Sum](../124.%20Binary%20Tree%20Maximum%20Path%20Sum.cpp)、[543. Diameter of Binary Tree](../543.%20Diameter%20of%20Binary%20Tree.cpp)、[687. Longest Univalue Path](../687.%20Longest%20Univalue%20Path.cpp)、[2925. Maximum Score After Applying Operations on a Tree](../2925.%20Maximum%20Score%20After%20Applying%20Operations%20on%20a%20Tree.cpp)
+
+### 8. 狀態壓縮 DP
+
+n ≤ 20 時，用整數 `mask` 的第 i 位表示「元素 i 用過了沒」。
+
+```python
+# dp[mask][i] = 已拜訪集合 mask、目前停在 i 的最小成本（TSP 型）
+dp = [[inf] * n for _ in range(1 << n)]
+for s in 起點: dp[1 << s][s] = 0
+for mask in range(1 << n):
+    for i in range(n):
+        if dp[mask][i] == inf or not (mask >> i) & 1: continue
+        for j in range(n):
+            if (mask >> j) & 1: continue            # j 已拜訪
+            nmask = mask | (1 << j)
+            dp[nmask][j] = min(dp[nmask][j], dp[mask][i] + cost[i][j])
+答案 = min(dp[(1 << n) - 1][i] for i in range(n))
+```
+
+- 邊權都相同時，也可以把 `(node, mask)` 當成 BFS 的狀態，第一次走到 `mask == 全滿` 就是答案。
+- 例題：[847. Shortest Path Visiting All Nodes](../847.%20Shortest%20Path%20Visiting%20All%20Nodes.cpp)
+
+### DP 常見陷阱
+
+- **狀態定義不清**：「前 i 個」和「以 i 結尾」的轉移與答案位置完全不同，寫之前先講清楚。
+- **索引偏移**：dp 多開一格（`n + 1`）代表空字串 / 空集合時，取字元要用 `s[i-1]`。
+- **背包迴圈方向**：0/1 倒序、完全正序；組合數物品在外圈、排列數容量在外圈。
+- **初始值**：求最小值初始化 `inf`、求方法數 `dp[0] = 1`、不可能的狀態不能是 0。
+- **空間壓縮後的覆蓋**：同一輪需要舊值時，先用暫存變數存起來。
+
+---
+
+## 從資料範圍反推解法
+
+題目給的 n 上限通常暗示了預期的複雜度（以每秒約 10⁸ 次運算估算）：
+
+| n 的範圍 | 可接受的複雜度 | 常見解法 |
+|---|---|---|
+| n ≤ 10 | O(n!) | 全排列、暴力回溯 |
+| n ≤ 20 | O(2ⁿ · n) | 回溯枚舉子集、狀態壓縮 DP |
+| n ≤ 500 | O(n³) | 區間 DP、Floyd-Warshall |
+| n ≤ 5000 | O(n²) | 線性 DP 枚舉 j、雙序列 DP |
+| n ≤ 10⁵ ~ 10⁶ | O(n log n) / O(n) | 排序、Heap、二分搜尋、雙指標、滑動視窗、單調堆疊、前綴和、Hash |
+| n ≤ 10⁹ 以上 | O(log n) / O(1) | 二分搜尋答案、數學公式、位元運算 |

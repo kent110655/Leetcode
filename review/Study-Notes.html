@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeetCode 刷題重點筆記</title>
+<style>
+:root {
+  --bg: #faf9f7; --panel: #ffffff; --side: #f3f1ed; --text: #1f2328; --muted: #6a6f76;
+  --line: #e4e0d9; --accent: #0f766e; --accent-soft: #e3f2ef; --code-bg: #f5f3ef;
+  --t-com: #8a8f98; --t-kw: #a3195b; --t-str: #2f7d32; --t-num: #b45309; --t-fn: #1d4ed8;
+  --row: #fbfaf8;
+}
+[data-theme="dark"] {
+  --bg: #15171a; --panel: #1c1f23; --side: #181a1e; --text: #e6e6e3; --muted: #9aa0a6;
+  --line: #2e3238; --accent: #4fd1c5; --accent-soft: #1d3331; --code-bg: #121417;
+  --t-com: #7d8590; --t-kw: #ff7ab2; --t-str: #8bd17c; --t-num: #f0a35e; --t-fn: #79b8ff;
+  --row: #1f2226;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.75 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+}
+aside {
+  position: fixed; top: 0; left: 0; bottom: 0; width: 290px; overflow-y: auto;
+  background: var(--side); border-right: 1px solid var(--line); padding: 20px 14px 40px;
+}
+aside .brand { font-weight: 700; font-size: 15px; margin: 0 6px 12px; }
+aside input {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--panel); color: var(--text); font-size: 14px; margin-bottom: 10px;
+}
+.tools { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+.tools button {
+  flex: 1; font-size: 12px; padding: 6px 4px; border-radius: 7px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--panel); color: var(--text);
+}
+.tools button:hover { border-color: var(--accent); color: var(--accent); }
+.toc { list-style: none; margin: 0; padding: 0; font-size: 13.5px; }
+.toc li a {
+  display: block; padding: 3px 8px; border-radius: 6px; color: var(--text);
+  text-decoration: none; line-height: 1.45; border-left: 2px solid transparent;
+}
+.toc li a:hover { background: var(--accent-soft); }
+.toc li a.active { background: var(--accent-soft); color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+.toc .l2 a { font-weight: 700; margin-top: 12px; font-size: 14px; }
+.toc .l3 a { padding-left: 16px; margin-top: 2px; }
+.toc .l4 a { padding-left: 30px; color: var(--muted); font-size: 12.5px; }
+.toc li.hide { display: none; }
+main { margin-left: 290px; padding: 40px 48px 120px; }
+.content { max-width: 940px; margin: 0 auto; }
+h1 { font-size: 30px; margin: 0 0 8px; }
+h2 {
+  font-size: 24px; margin: 64px 0 18px; padding-bottom: 8px;
+  border-bottom: 2px solid var(--accent);
+}
+h3 { font-size: 19px; margin: 36px 0 12px; color: var(--accent); }
+h4 { display: inline; font-size: 16.5px; margin: 0; }
+p, li { margin: 8px 0; }
+ul, ol { padding-left: 22px; }
+a { color: var(--accent); }
+a.ex {
+  text-decoration: none; background: var(--accent-soft); padding: 1px 7px; border-radius: 6px;
+  font-size: 13.5px; white-space: nowrap; display: inline-block; margin: 2px 0;
+}
+a.ex:hover { text-decoration: underline; }
+blockquote {
+  margin: 12px 0 0; padding: 10px 16px; border-left: 4px solid var(--accent);
+  background: var(--panel); color: var(--muted); border-radius: 0 8px 8px 0; font-size: 14.5px;
+}
+hr { border: 0; border-top: 1px dashed var(--line); margin: 48px 0; }
+code {
+  font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.88em;
+  background: var(--code-bg); padding: 1px 5px; border-radius: 5px;
+}
+.code { position: relative; margin: 12px 0; }
+.code pre {
+  margin: 0; padding: 14px 16px; overflow-x: auto; background: var(--code-bg);
+  border: 1px solid var(--line); border-radius: 10px; line-height: 1.6;
+}
+.code pre code { background: none; padding: 0; font-size: 13.5px; }
+.copy {
+  position: absolute; top: 8px; right: 8px; font-size: 12px; padding: 3px 9px; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--muted);
+  opacity: 0; transition: opacity .15s;
+}
+.code:hover .copy { opacity: 1; }
+.t-com { color: var(--t-com); font-style: italic; }
+.t-kw { color: var(--t-kw); font-weight: 600; }
+.t-str { color: var(--t-str); }
+.t-num { color: var(--t-num); }
+.t-fn { color: var(--t-fn); }
+.table-wrap { overflow-x: auto; margin: 12px 0; border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; background: var(--panel); }
+th, td { padding: 9px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { background: var(--side); font-weight: 700; white-space: nowrap; }
+tbody tr:nth-child(even) td { background: var(--row); }
+tbody tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 600; min-width: 150px; }
+td code { white-space: nowrap; }
+tr.sub td { color: var(--muted); font-size: 14px; }
+tr.sub td:first-child { font-weight: 400; padding-left: 28px; }
+.card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  margin: 14px 0; padding: 0 18px; scroll-margin-top: 16px;
+}
+.card > summary {
+  cursor: pointer; padding: 12px 0; list-style: none; display: flex; align-items: center; gap: 8px;
+}
+.card > summary::-webkit-details-marker { display: none; }
+.card > summary::before {
+  content: "▸"; color: var(--accent); transition: transform .15s; display: inline-block;
+}
+.card[open] > summary::before { transform: rotate(90deg); }
+.card[open] > summary { border-bottom: 1px solid var(--line); }
+.card-body { padding: 4px 0 12px; }
+.card-body > p:first-child { font-weight: 600; }
+.meta { color: var(--muted); font-size: 13px; margin-bottom: 4px; }
+#menu {
+  display: none; position: fixed; top: 12px; left: 12px; z-index: 20; padding: 6px 12px;
+  border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text);
+}
+@media (max-width: 900px) {
+  aside { transform: translateX(-100%); transition: transform .2s; z-index: 10; width: 280px; }
+  aside.open { transform: none; box-shadow: 0 0 30px rgba(0,0,0,.25); }
+  main { margin-left: 0; padding: 56px 18px 80px; }
+  #menu { display: block; }
+}
+</style>
+</head>
+<body>
+<button id="menu">☰ 目錄</button>
+<aside id="side">
+  <div class="brand">LeetCode 刷題重點筆記</div>
+  <input id="q" type="search" placeholder="搜尋題型、演算法…">
+  <div class="tools">
+    <button id="expand">全部展開</button>
+    <button id="collapse">全部收合</button>
+    <button id="theme">深色</button>
+  </div>
+  <ul class="toc">
+<li class="l2"><a href="#題型判斷方法" data-id="題型判斷方法">題型判斷方法</a></li>
+<li class="l3"><a href="#陣列-字串與雜湊" data-id="陣列-字串與雜湊">陣列、字串與雜湊</a></li>
+<li class="l3"><a href="#指標與區間" data-id="指標與區間">指標與區間</a></li>
+<li class="l3"><a href="#堆疊-佇列與堆積" data-id="堆疊-佇列與堆積">堆疊、佇列與堆積</a></li>
+<li class="l3"><a href="#二分搜尋與排序" data-id="二分搜尋與排序">二分搜尋與排序</a></li>
+<li class="l3"><a href="#鏈結串列與設計" data-id="鏈結串列與設計">鏈結串列與設計</a></li>
+<li class="l3"><a href="#樹" data-id="樹">樹</a></li>
+<li class="l3"><a href="#圖" data-id="圖">圖</a></li>
+<li class="l3"><a href="#搜尋與分治" data-id="搜尋與分治">搜尋與分治</a></li>
+<li class="l3"><a href="#動態規劃" data-id="動態規劃">動態規劃</a></li>
+<li class="l3"><a href="#貪心-數學與位元" data-id="貪心-數學與位元">貪心、數學與位元</a></li>
+<li class="l2"><a href="#演算法模板-pseudo-code" data-id="演算法模板-pseudo-code">演算法模板（Pseudo-code）</a></li>
+<li class="l3"><a href="#陣列-字串與雜湊-1" data-id="陣列-字串與雜湊-1">陣列、字串與雜湊</a></li>
+<li class="l4"><a href="#陣列與雜湊表-array-hashing" data-id="陣列與雜湊表-array-hashing">陣列與雜湊表 (Array &amp; Hashing)</a></li>
+<li class="l4"><a href="#字串處理-string" data-id="字串處理-string">字串處理 (String)</a></li>
+<li class="l4"><a href="#原地雜湊-cyclic-sort" data-id="原地雜湊-cyclic-sort">原地雜湊 / Cyclic Sort</a></li>
+<li class="l4"><a href="#字串匹配-kmp-rabin-karp" data-id="字串匹配-kmp-rabin-karp">字串匹配 (KMP / Rabin-Karp)</a></li>
+<li class="l3"><a href="#指標與區間-1" data-id="指標與區間-1">指標與區間</a></li>
+<li class="l4"><a href="#雙指標-two-pointers" data-id="雙指標-two-pointers">雙指標 (Two Pointers)</a></li>
+<li class="l4"><a href="#快慢指標-fast-slow-pointers" data-id="快慢指標-fast-slow-pointers">快慢指標 (Fast &amp; Slow Pointers)</a></li>
+<li class="l4"><a href="#滑動視窗-sliding-window" data-id="滑動視窗-sliding-window">滑動視窗 (Sliding Window)</a></li>
+<li class="l4"><a href="#前綴和-prefix-sum" data-id="前綴和-prefix-sum">前綴和 (Prefix Sum)</a></li>
+<li class="l4"><a href="#區間問題-intervals" data-id="區間問題-intervals">區間問題 (Intervals)</a></li>
+<li class="l4"><a href="#掃描線-差分陣列-sweep-line" data-id="掃描線-差分陣列-sweep-line">掃描線 / 差分陣列 (Sweep Line)</a></li>
+<li class="l3"><a href="#堆疊-佇列與堆積-1" data-id="堆疊-佇列與堆積-1">堆疊、佇列與堆積</a></li>
+<li class="l4"><a href="#堆疊-stack" data-id="堆疊-stack">堆疊 (Stack)</a></li>
+<li class="l4"><a href="#單調堆疊-單調佇列-monotonic-stack-queue" data-id="單調堆疊-單調佇列-monotonic-stack-queue">單調堆疊 / 單調佇列 (Monotonic Stack / Queue)</a></li>
+<li class="l4"><a href="#堆積-優先佇列-heap-priority-queue" data-id="堆積-優先佇列-heap-priority-queue">堆積 / 優先佇列 (Heap / Priority Queue)</a></li>
+<li class="l3"><a href="#二分搜尋與排序-1" data-id="二分搜尋與排序-1">二分搜尋與排序</a></li>
+<li class="l4"><a href="#二分搜尋-binary-search" data-id="二分搜尋-binary-search">二分搜尋 (Binary Search)</a></li>
+<li class="l4"><a href="#排序-quick-select-bucket-sort" data-id="排序-quick-select-bucket-sort">排序 / Quick Select / Bucket Sort</a></li>
+<li class="l4"><a href="#有序集合-ordered-set-treemap" data-id="有序集合-ordered-set-treemap">有序集合 (Ordered Set / TreeMap)</a></li>
+<li class="l3"><a href="#鏈結串列與設計-1" data-id="鏈結串列與設計-1">鏈結串列與設計</a></li>
+<li class="l4"><a href="#鏈結串列-linked-list" data-id="鏈結串列-linked-list">鏈結串列 (Linked List)</a></li>
+<li class="l4"><a href="#資料結構設計-design" data-id="資料結構設計-design">資料結構設計 (Design)</a></li>
+<li class="l3"><a href="#樹-1" data-id="樹-1">樹</a></li>
+<li class="l4"><a href="#二元樹遍歷-tree-dfs-bfs" data-id="二元樹遍歷-tree-dfs-bfs">二元樹遍歷 (Tree DFS / BFS)</a></li>
+<li class="l4"><a href="#二元搜尋樹-bst" data-id="二元搜尋樹-bst">二元搜尋樹 (BST)</a></li>
+<li class="l4"><a href="#樹形-dp-tree-dp" data-id="樹形-dp-tree-dp">樹形 DP (Tree DP)</a></li>
+<li class="l4"><a href="#前綴樹-trie" data-id="前綴樹-trie">前綴樹 (Trie)</a></li>
+<li class="l4"><a href="#線段樹-樹狀陣列-segment-tree-bit" data-id="線段樹-樹狀陣列-segment-tree-bit">線段樹 / 樹狀陣列 (Segment Tree / BIT)</a></li>
+<li class="l3"><a href="#圖-1" data-id="圖-1">圖</a></li>
+<li class="l4"><a href="#圖的遍歷-graph-grid-dfs-bfs" data-id="圖的遍歷-graph-grid-dfs-bfs">圖的遍歷 (Graph / Grid DFS &amp; BFS)</a></li>
+<li class="l4"><a href="#bfs-最短路徑-無權重" data-id="bfs-最短路徑-無權重">BFS 最短路徑 (無權重)</a></li>
+<li class="l4"><a href="#拓撲排序-topological-sort" data-id="拓撲排序-topological-sort">拓撲排序 (Topological Sort)</a></li>
+<li class="l4"><a href="#並查集-union-find" data-id="並查集-union-find">並查集 (Union Find)</a></li>
+<li class="l4"><a href="#加權最短路徑-dijkstra-bellman-ford" data-id="加權最短路徑-dijkstra-bellman-ford">加權最短路徑 (Dijkstra / Bellman-Ford)</a></li>
+<li class="l4"><a href="#最小生成樹-mst-prim-kruskal" data-id="最小生成樹-mst-prim-kruskal">最小生成樹 (MST: Prim / Kruskal)</a></li>
+<li class="l4"><a href="#進階圖論-euler-path-tarjan" data-id="進階圖論-euler-path-tarjan">進階圖論 (Euler Path / Tarjan)</a></li>
+<li class="l3"><a href="#搜尋與分治-1" data-id="搜尋與分治-1">搜尋與分治</a></li>
+<li class="l4"><a href="#回溯-backtracking" data-id="回溯-backtracking">回溯 (Backtracking)</a></li>
+<li class="l4"><a href="#分治-divide-and-conquer" data-id="分治-divide-and-conquer">分治 (Divide and Conquer)</a></li>
+<li class="l3"><a href="#貪心-數學與位元-1" data-id="貪心-數學與位元-1">貪心、數學與位元</a></li>
+<li class="l4"><a href="#貪心-greedy" data-id="貪心-greedy">貪心 (Greedy)</a></li>
+<li class="l4"><a href="#數學-math-number-theory" data-id="數學-math-number-theory">數學 (Math &amp; Number Theory)</a></li>
+<li class="l4"><a href="#位元運算-bit-manipulation" data-id="位元運算-bit-manipulation">位元運算 (Bit Manipulation)</a></li>
+<li class="l4"><a href="#博弈-game-theory" data-id="博弈-game-theory">博弈 (Game Theory)</a></li>
+<li class="l4"><a href="#矩陣與模擬-matrix-simulation" data-id="矩陣與模擬-matrix-simulation">矩陣與模擬 (Matrix &amp; Simulation)</a></li>
+<li class="l2"><a href="#dp-詳解-種類與選擇" data-id="dp-詳解-種類與選擇">DP 詳解：種類與選擇</a></li>
+<li class="l3"><a href="#dp-五步驟" data-id="dp-五步驟">DP 五步驟</a></li>
+<li class="l3"><a href="#先判斷是哪一種-dp" data-id="先判斷是哪一種-dp">先判斷是哪一種 DP</a></li>
+<li class="l3"><a href="#一覽表" data-id="一覽表">一覽表</a></li>
+<li class="l3"><a href="#1-線性-dp" data-id="1-線性-dp">1. 線性 DP</a></li>
+<li class="l4"><a href="#a-前幾格型" data-id="a-前幾格型">A. 前幾格型</a></li>
+<li class="l4"><a href="#b-枚舉前一個位置型" data-id="b-枚舉前一個位置型">B. 枚舉前一個位置型</a></li>
+<li class="l4"><a href="#c-以-i-結尾型-連續子陣列" data-id="c-以-i-結尾型-連續子陣列">C. 以 i 結尾型（連續子陣列）</a></li>
+<li class="l3"><a href="#2-網格-dp" data-id="2-網格-dp">2. 網格 DP</a></li>
+<li class="l3"><a href="#3-雙序列-dp" data-id="3-雙序列-dp">3. 雙序列 DP</a></li>
+<li class="l3"><a href="#4-背包-dp" data-id="4-背包-dp">4. 背包 DP</a></li>
+<li class="l3"><a href="#5-狀態機-dp" data-id="5-狀態機-dp">5. 狀態機 DP</a></li>
+<li class="l3"><a href="#6-區間-dp" data-id="6-區間-dp">6. 區間 DP</a></li>
+<li class="l3"><a href="#7-樹形-dp" data-id="7-樹形-dp">7. 樹形 DP</a></li>
+<li class="l3"><a href="#8-狀態壓縮-dp" data-id="8-狀態壓縮-dp">8. 狀態壓縮 DP</a></li>
+<li class="l3"><a href="#dp-常見陷阱" data-id="dp-常見陷阱">DP 常見陷阱</a></li>
+<li class="l2"><a href="#從資料範圍反推解法" data-id="從資料範圍反推解法">從資料範圍反推解法</a></li>
+</ul>
+</aside>
+<main><div class="content">
+<div class="meta">由 Study-Notes.md 產生 · 2026-12-19 02:38</div>
+<h1 id="leetcode-刷題重點筆記">LeetCode 刷題重點筆記</h1>
+<blockquote>刷題的重點、判斷方法、統整與補充。此檔<strong>手動維護</strong>，不會被腳本覆蓋。<br>各題型寫過哪些題、題數多少，請看 <a href="Progress-by-Topic.md">Progress-by-Topic.md</a>。</blockquote>
+<h2 id="題型判斷方法">題型判斷方法</h2>
+<p>遇到新題目時，用下面的線索判斷該用哪種題型。</p>
+<h3 id="陣列-字串與雜湊">陣列、字串與雜湊</h3>
+<div class="table-wrap"><table><thead><tr><th>題型</th><th>判斷方法</th></tr></thead><tbody><tr><td>陣列與雜湊表 (Array &amp; Hashing)</td><td>要快速查「某個值出現過沒、出現幾次、在哪裡」，就用 Hash Map / Set 換取 O(1) 查找。看到「配對、計數、分組、去重」幾乎都是它。</td></tr><tr><td>字串處理 (String)</td><td>題目核心是逐字元比對、轉換或組合字串，沒有更進階的結構。通常一次掃描加上計數陣列或雙指標即可。</td></tr><tr><td>原地雜湊 / Cyclic Sort</td><td>數值範圍是 1~n（或 0~n），又要求 O(1) 額外空間找缺失或重複的數。把「值」當成「索引」，用交換歸位或標記負號。</td></tr><tr><td>字串匹配 (KMP / Rabin-Karp)</td><td>要在長字串中找子字串或重複模式，暴力 O(nm) 太慢。用 KMP 的失配表或滾動雜湊做到 O(n+m)。</td></tr></tbody></table></div>
+<h3 id="指標與區間">指標與區間</h3>
+<div class="table-wrap"><table><thead><tr><th>題型</th><th>判斷方法</th></tr></thead><tbody><tr><td>雙指標 (Two Pointers)</td><td>陣列已排序（或可以排序），要找一對/一組滿足條件的元素，或要原地調整陣列。左右夾擠或同向一快一慢兩個指標，把 O(n²) 降成 O(n)。</td></tr><tr><td>快慢指標 (Fast &amp; Slow Pointers)</td><td>鏈結串列（或「值即下一個位置」的陣列）中要找環、找中點、找倒數第 k 個。快指標一次走兩步、慢指標走一步。</td></tr><tr><td>滑動視窗 (Sliding Window)</td><td>問「最長 / 最短 / 計數的連續子陣列或子字串」且條件可以隨左右邊界增減維護。右指標擴張、條件不合就收縮左指標。</td></tr><tr><td>前綴和 (Prefix Sum)</td><td>需要反覆查詢區間和，或要找「和為 k 的子陣列」。先算前綴和，區間和 = pre[j] - pre[i]，常搭配 Hash Map 記錄出現過的前綴和。</td></tr><tr><td>區間問題 (Intervals)</td><td>輸入是一堆 [start, end]，要合併、插入、求交集或最少移除。先依起點或終點排序，再線性掃描比較相鄰區間。</td></tr><tr><td>掃描線 / 差分陣列 (Sweep Line)</td><td>要算「同一時間最多重疊幾個」或對區間做大量加減。把區間拆成 +1 / -1 的事件點，排序後掃描累加。</td></tr></tbody></table></div>
+<h3 id="堆疊-佇列與堆積">堆疊、佇列與堆積</h3>
+<div class="table-wrap"><table><thead><tr><th>題型</th><th>判斷方法</th></tr></thead><tbody><tr><td>堆疊 (Stack)</td><td>需要「後進先出」：括號配對、運算式求值、路徑化簡、巢狀結構。遇到要回頭處理最近一個未完成項目，就用 Stack。</td></tr><tr><td>單調堆疊 / 單調佇列 (Monotonic Stack / Queue)</td><td>問「下一個（前一個）更大 / 更小的元素」用單調堆疊。問「滑動視窗內的最大 / 最小值」用單調雙端佇列，均攤 O(n)。</td></tr><tr><td>堆積 / 優先佇列 (Heap / Priority Queue)</td><td>反覆需要取「目前最大 / 最小」的元素，或求「前 K 個 / 第 K 個」。動態資料流的中位數則用大小兩個堆。</td></tr></tbody></table></div>
+<h3 id="二分搜尋與排序">二分搜尋與排序</h3>
+<div class="table-wrap"><table><thead><tr><th>題型</th><th>判斷方法</th></tr></thead><tbody><tr><td>二分搜尋 (Binary Search)</td><td>資料有序，或答案具有單調性（x 可行則更大的 x 也可行）。看到 O(log n) 要求、「最小的最大值 / 最大的最小值」就對答案二分。</td></tr><tr><td>排序 / Quick Select / Bucket Sort</td><td>排序後問題明顯變簡單，或只需要第 K 大而不需要全部排好。值域小或依頻率分組時用 Bucket Sort 做到 O(n)。</td></tr><tr><td>有序集合 (Ordered Set / TreeMap)</td><td>需要邊插入刪除、邊查詢「比 x 大的最小值」或維持排序。C++ 用 set / map / multiset 的 lower_bound，Python 可用 SortedList。</td></tr></tbody></table></div>
+<h3 id="鏈結串列與設計">鏈結串列與設計</h3>
+<div class="table-wrap"><table><thead><tr><th>題型</th><th>判斷方法</th></tr></thead><tbody><tr><td>鏈結串列 (Linked List)</td><td>輸入就是 ListNode，要反轉、合併、重排、刪除節點。善用 dummy head 與多個指標，注意斷鏈與接回的順序。</td></tr><tr><td>資料結構設計 (Design)</td><td>題目要你實作一個 class 並讓多個操作都達到指定複雜度。拆解每個操作的需求，組合 Hash Map、Linked List、Heap 等結構。</td></tr></tbody></table></div>
+<h3 id="樹">樹</h3>
+<div class="table-wrap"><table><thead><tr><th>題型</th><th>判斷方法</th></tr></thead><tbody><tr><td>二元樹遍歷 (Tree DFS / BFS)</td><td>輸入是 TreeNode，答案可由左右子樹的結果組合出來就用遞迴 DFS。要逐層處理（每層平均、最左節點）就用 BFS。</td></tr><tr><td>二元搜尋樹 (BST)</td><td>題目給 BST，就利用「左 &lt; 根 &lt; 右」與「中序遍歷為遞增」的性質。搜尋、第 K 小、驗證、修剪都靠這兩點。</td></tr><tr><td>樹形 DP (Tree DP)</td><td>每個節點的答案要從子樹回傳多個狀態（選 / 不選、經過 / 不經過）。後序 DFS 回傳狀態，同時更新全域最佳解。</td></tr><tr><td>前綴樹 (Trie)</td><td>大量字串要做前綴查詢、字典匹配或萬用字元搜尋。把字串逐字元存成樹，查詢時間只和字串長度有關。</td></tr><tr><td>線段樹 / 樹狀陣列 (Segment Tree / BIT)</td><td>陣列會被修改，同時又要頻繁查詢區間和 / 區間最值。單點修改與區間查詢都要 O(log n) 時使用。</td></tr></tbody></table></div>
+<h3 id="圖">圖</h3>
+<div class="table-wrap"><table><thead><tr><th>題型</th><th>判斷方法</th></tr></thead><tbody><tr><td>圖的遍歷 (Graph / Grid DFS &amp; BFS)</td><td>題目有節點與邊，或是二維網格的連通區塊（島嶼、區域）。用 DFS / BFS 走訪並以 visited 去重，也可判斷二分圖或找環。</td></tr><tr><td>BFS 最短路徑 (無權重)</td><td>每一步的代價都相同，問「最少幾步」到達目標。從起點（或多個起點同時）做 BFS，第一次到達即為最短。</td></tr><tr><td>拓撲排序 (Topological Sort)</td><td>題目有先後依賴關係（課程、任務），要判斷能否完成或給出順序。用入度 BFS (Kahn) 或 DFS 偵測有向環。</td></tr><tr><td>並查集 (Union Find)</td><td>要動態合併集合並判斷兩點是否連通，或找出造成環的那條邊。搭配路徑壓縮與按秩合併，幾乎 O(1)。</td></tr><tr><td>加權最短路徑 (Dijkstra / Bellman-Ford)</td><td>邊有權重，要求最短距離或最低成本。非負權重用 Dijkstra（最小堆）；有步數限制或負權重用 Bellman-Ford。</td></tr><tr><td>最小生成樹 (MST: Prim / Kruskal)</td><td>要用最小總成本把所有點連起來。Prim 從一點用最小堆擴張；Kruskal 把邊排序後用並查集挑邊。</td></tr><tr><td>進階圖論 (Euler Path / Tarjan)</td><td>要「每條邊恰好走一次」用 Euler Path（Hierholzer）。要找「拿掉後會斷開的關鍵邊或點」用 Tarjan 求橋與割點。</td></tr></tbody></table></div>
+<h3 id="搜尋與分治">搜尋與分治</h3>
+<div class="table-wrap"><table><thead><tr><th>題型</th><th>判斷方法</th></tr></thead><tbody><tr><td>回溯 (Backtracking)</td><td>要列出「所有」組合、排列、子集或切割方式。做選擇、遞迴、撤銷選擇，並用剪枝減少搜尋。</td></tr><tr><td>分治 (Divide and Conquer)</td><td>問題能切成獨立的子問題，再把子答案合併。例如依根節點切開陣列建樹、依運算子切開算式。</td></tr></tbody></table></div>
+<h3 id="動態規劃">動態規劃</h3>
+<div class="table-wrap"><table><thead><tr><th>題型</th><th>判斷方法</th></tr></thead><tbody><tr><td>一維 DP (1D DP)</td><td>答案可由前面幾個位置的答案推出（爬樓梯、打家劫舍、LIS）。定義 dp[i] 的意義，寫出轉移式，再考慮空間壓縮。</td></tr><tr><td>二維 DP (Grid / 雙字串 DP)</td><td>在網格中走路徑，或比較兩個字串（LCS、編輯距離、正規表達式）。dp[i][j] 代表兩個維度各處理到 i、j 時的答案。</td></tr><tr><td>背包 DP (Knapsack)</td><td>從一堆物品中選，使總和剛好或不超過某目標，問可不可以、有幾種、最少幾個。0/1 背包容量倒序迴圈，完全背包正序迴圈。</td></tr><tr><td>狀態機 DP (State Machine)</td><td>每天（每步）處於幾種狀態之一（持有、賣出、冷凍期），狀態之間有轉換規則。每個狀態各開一個 dp，按規則互相轉移。</td></tr><tr><td>區間 DP (Interval DP)</td><td>答案取決於子區間 [i, j] 如何切分或合併（戳氣球、回文子序列）。從短區間往長區間推，枚舉切點。</td></tr><tr><td>狀態壓縮 (Bitmask DP / BFS)</td><td>n 很小（約 ≤ 20），需要記錄「哪些元素已使用 / 已拜訪」。用一個整數的二進位位元表示集合當作狀態。</td></tr></tbody></table></div>
+<h3 id="貪心-數學與位元">貪心、數學與位元</h3>
+<div class="table-wrap"><table><thead><tr><th>題型</th><th>判斷方法</th></tr></thead><tbody><tr><td>貪心 (Greedy)</td><td>每一步都選當下最好的，而且可以證明不會影響之後的最佳解。常見於排序後挑選、跳躍可達範圍、排程。</td></tr><tr><td>數學 (Math &amp; Number Theory)</td><td>題目涉及數字性質、進位制、質數、溢位、幾何斜率等。先找規律或公式，通常不需要複雜資料結構。</td></tr><tr><td>位元運算 (Bit Manipulation)</td><td>要求 O(1) 空間找唯一數、或操作二進位位元。記住 XOR 抵銷、n &amp; (n-1) 去掉最低位的 1、位移等技巧。</td></tr><tr><td>博弈 (Game Theory)</td><td>兩人輪流、都採最佳策略，問先手能否獲勝或最多拿多少。用 DP 記錄「目前玩家領先的分數」，或找必勝必敗的規律。</td></tr><tr><td>矩陣與模擬 (Matrix &amp; Simulation)</td><td>題目要你照規則一步步操作，或在二維矩陣上做轉換、對角線檢查。重點在把規則與邊界條件寫清楚。</td></tr></tbody></table></div>
+<h2 id="演算法模板-pseudo-code">演算法模板（Pseudo-code）</h2>
+<p>每個題型一個模板：<strong>一句話核心</strong> → <strong>pseudo-code</strong> → <strong>關鍵點</strong>，最後附上寫過的例題。pseudo-code 採 Python 風格，只保留骨架，<code># 註解</code> 是要依題目替換的地方。</p>
+<h3 id="陣列-字串與雜湊-1">陣列、字串與雜湊</h3>
+<details class="card" open id="陣列與雜湊表-array-hashing"><summary><h4>陣列與雜湊表 (Array &amp; Hashing)</h4></summary><div class="card-body">
+<p>核心：用空間換時間，把「找」從 O(n) 變 O(1)。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code>seen = {}                         <span class="t-com"># 值 -&gt; 索引 / 次數 / 分組</span>
+<span class="t-kw">for</span> i, x <span class="t-kw">in</span> <span class="t-fn">enumerate</span>(nums):
+    <span class="t-kw">if</span> target - x <span class="t-kw">in</span> seen:        <span class="t-com"># 查「需要的另一半」出現過沒</span>
+        <span class="t-kw">return</span> [seen[target - x], i]
+    seen[x] = i</code></pre></div>
+<ul><li>分組題的 key 要「同組的元素算出來一樣」：排序後的字串、字母計數 tuple。</li><li>例題：<a href="../1.%20Two%20Sum.cpp" class="ex">1. Two Sum</a>、<a href="../49.%20Group%20Anagrams.cpp" class="ex">49. Group Anagrams</a>、<a href="../128.%20Longest%20Consecutive%20Sequence.cpp" class="ex">128. Longest Consecutive Sequence</a></li></ul>
+</div></details>
+<details class="card" open id="字串處理-string"><summary><h4>字串處理 (String)</h4></summary><div class="card-body">
+<p>核心：一次掃描，搭配計數陣列或雙指標。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code>cnt = [<span class="t-num">0</span>] * <span class="t-num">26</span>
+<span class="t-kw">for</span> c <span class="t-kw">in</span> s: cnt[<span class="t-fn">ord</span>(c) - <span class="t-fn">ord</span>(<span class="t-str">&#x27;a&#x27;</span>)] += <span class="t-num">1</span>
+<span class="t-kw">for</span> c <span class="t-kw">in</span> t: cnt[<span class="t-fn">ord</span>(c) - <span class="t-fn">ord</span>(<span class="t-str">&#x27;a&#x27;</span>)] -= <span class="t-num">1</span>
+<span class="t-kw">return</span> <span class="t-fn">all</span>(v == <span class="t-num">0</span> <span class="t-kw">for</span> v <span class="t-kw">in</span> cnt)   <span class="t-com"># 例：判斷是否為 anagram</span></code></pre></div>
+<ul><li>回文題常用「從中心往外擴」：每個位置各試一次奇數長度、一次偶數長度的中心。</li><li>例題：<a href="../242.%20Valid%20Anagram.cpp" class="ex">242. Valid Anagram</a>、<a href="../5.%20Longest%20Palindromic%20Substring.py" class="ex">5. Longest Palindromic Substring</a>、<a href="../647.%20Palindromic%20Substrings.cpp" class="ex">647. Palindromic Substrings</a></li></ul>
+</div></details>
+<details class="card" open id="原地雜湊-cyclic-sort"><summary><h4>原地雜湊 / Cyclic Sort</h4></summary><div class="card-body">
+<p>核心：值域是 1~n，就把「值 x」放回「索引 x-1」。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code>i = <span class="t-num">0</span>
+<span class="t-kw">while</span> i &lt; n:
+    j = nums[i] - <span class="t-num">1</span>               <span class="t-com"># nums[i] 應該待的位置</span>
+    <span class="t-kw">if</span> <span class="t-num">0</span> &lt;= j &lt; n <span class="t-kw">and</span> nums[i] != nums[j]:
+        nums[i], nums[j] = nums[j], nums[i]   <span class="t-com"># 換過去，i 不動繼續檢查</span>
+    <span class="t-kw">else</span>:
+        i += <span class="t-num">1</span>
+<span class="t-kw">for</span> i <span class="t-kw">in</span> <span class="t-fn">range</span>(n):
+    <span class="t-kw">if</span> nums[i] != i + <span class="t-num">1</span>:          <span class="t-com"># 歸位失敗的位置 → 缺失 / 重複的數</span>
+        ...</code></pre></div>
+<ul><li>另一種寫法：看到值 x 就把 <code>nums[abs(x)-1]</code> 標成負數，之後掃到正數的位置就是缺失的數。</li><li>例題：<a href="../268.%20Missing%20Number.cpp" class="ex">268. Missing Number</a>、<a href="../287.%20Find%20the%20Duplicate%20Number.cpp" class="ex">287. Find the Duplicate Number</a>、<a href="../645.%20Set%20Mismatch.cpp" class="ex">645. Set Mismatch</a></li></ul>
+</div></details>
+<details class="card" open id="字串匹配-kmp-rabin-karp"><summary><h4>字串匹配 (KMP / Rabin-Karp)</h4></summary><div class="card-body">
+<p>核心：失配時不從頭比，跳到「已匹配部分的最長相同前後綴」。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code><span class="t-com"># lps[i] = p[:i+1] 的最長相同前後綴長度</span>
+lps, j = [<span class="t-num">0</span>] * m, <span class="t-num">0</span>
+<span class="t-kw">for</span> i <span class="t-kw">in</span> <span class="t-fn">range</span>(<span class="t-num">1</span>, m):
+    <span class="t-kw">while</span> j &gt; <span class="t-num">0</span> <span class="t-kw">and</span> p[i] != p[j]: j = lps[j - <span class="t-num">1</span>]
+    <span class="t-kw">if</span> p[i] == p[j]: j += <span class="t-num">1</span>
+    lps[i] = j
+
+j = <span class="t-num">0</span>
+<span class="t-kw">for</span> i <span class="t-kw">in</span> <span class="t-fn">range</span>(n):                <span class="t-com"># 在 text 中找 pattern</span>
+    <span class="t-kw">while</span> j &gt; <span class="t-num">0</span> <span class="t-kw">and</span> t[i] != p[j]: j = lps[j - <span class="t-num">1</span>]
+    <span class="t-kw">if</span> t[i] == p[j]: j += <span class="t-num">1</span>
+    <span class="t-kw">if</span> j == m:
+        找到，起點 = i - m + <span class="t-num">1</span>
+        j = lps[j - <span class="t-num">1</span>]</code></pre></div>
+<ul><li>Rabin-Karp：把長度 m 的視窗算成 hash，每移一格 O(1) 更新，hash 相同再逐字確認。</li></ul>
+</div></details>
+<h3 id="指標與區間-1">指標與區間</h3>
+<details class="card" open id="雙指標-two-pointers"><summary><h4>雙指標 (Two Pointers)</h4></summary><div class="card-body">
+<p>核心：利用有序性，每次移動一個指標都能排除一批不可能的答案。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code><span class="t-com"># 相向：已排序陣列找兩數和</span>
+l, r = <span class="t-num">0</span>, n - <span class="t-num">1</span>
+<span class="t-kw">while</span> l &lt; r:
+    s = nums[l] + nums[r]
+    <span class="t-kw">if</span> s == target: <span class="t-kw">return</span> [l, r]
+    <span class="t-kw">elif</span> s &lt; target: l += <span class="t-num">1</span>       <span class="t-com"># 太小 → 左邊右移</span>
+    <span class="t-kw">else</span>: r -= <span class="t-num">1</span>                  <span class="t-com"># 太大 → 右邊左移</span>
+
+<span class="t-com"># 同向：原地保留符合條件的元素</span>
+slow = <span class="t-num">0</span>
+<span class="t-kw">for</span> fast <span class="t-kw">in</span> <span class="t-fn">range</span>(n):
+    <span class="t-kw">if</span> 要保留 nums[fast]:
+        nums[slow] = nums[fast]; slow += <span class="t-num">1</span></code></pre></div>
+<ul><li>3Sum / 4Sum = 排序 + 固定前面幾個數 + 剩下兩個用相向雙指標，記得跳過重複值。</li><li>例題：<a href="../11.%20Container%20With%20Most%20Water.cpp" class="ex">11. Container With Most Water</a>、<a href="../15.%203Sum.cpp" class="ex">15. 3Sum</a>、<a href="../18.%204Sum%28KSum%29.cpp" class="ex">18. 4Sum(KSum)</a>、<a href="../283.%20Move%20Zeroes.cpp" class="ex">283. Move Zeroes</a></li></ul>
+</div></details>
+<details class="card" open id="快慢指標-fast-slow-pointers"><summary><h4>快慢指標 (Fast &amp; Slow Pointers)</h4></summary><div class="card-body">
+<p>核心：快的一次兩步、慢的一次一步，有環就一定會相遇。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code>slow = fast = head
+<span class="t-kw">while</span> fast <span class="t-kw">and</span> fast.next:
+    slow, fast = slow.next, fast.next.next
+    <span class="t-kw">if</span> slow <span class="t-kw">is</span> fast:              <span class="t-com"># 有環</span>
+        slow = head               <span class="t-com"># 找環的入口：一個回到起點，兩個都一次一步</span>
+        <span class="t-kw">while</span> slow <span class="t-kw">is</span> <span class="t-kw">not</span> fast:
+            slow, fast = slow.next, fast.next
+        <span class="t-kw">return</span> slow
+<span class="t-com"># 沒環時迴圈結束，slow 停在中點</span></code></pre></div>
+<ul><li>倒數第 k 個：先讓 fast 走 k 步，再兩個一起走，fast 到底時 slow 就是答案。</li><li>例題：<a href="../141.%20Linked%20List%20Cycle.cpp" class="ex">141. Linked List Cycle</a>、<a href="../287.%20Find%20the%20Duplicate%20Number.cpp" class="ex">287. Find the Duplicate Number</a>、<a href="../19.%20Remove%20Nth%20Node%20From%20End%20of%20List.cpp" class="ex">19. Remove Nth Node From End of List</a>、<a href="../143.%20Reorder%20List.py" class="ex">143. Reorder List</a></li></ul>
+</div></details>
+<details class="card" open id="滑動視窗-sliding-window"><summary><h4>滑動視窗 (Sliding Window)</h4></summary><div class="card-body">
+<p>核心：右邊一直擴張，不合法就收縮左邊，每個元素最多進出一次。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code>left = <span class="t-num">0</span>
+<span class="t-kw">for</span> right <span class="t-kw">in</span> <span class="t-fn">range</span>(n):
+    把 s[right] 加進視窗狀態       <span class="t-com"># 例：cnt[s[right]] += 1</span>
+    <span class="t-kw">while</span> 視窗不合法:
+        把 s[left] 移出視窗狀態
+        left += <span class="t-num">1</span>
+    ans = <span class="t-fn">max</span>(ans, right - left + <span class="t-num">1</span>)   <span class="t-com"># 求「最長」：收縮完後更新</span>
+
+<span class="t-com"># 求「最短」：改成 while 視窗合法: 更新 ans = min(...)；移出 s[left]</span></code></pre></div>
+<ul><li>固定長度 k 的視窗：加入 right、移出 right - k，不需要 while。</li><li>「恰好 K 個」通常要換成 <code>atMost(K) - atMost(K-1)</code>。</li><li>例題：<a href="../3.%20Longest%20Substring%20Without%20Repeating%20Characters.py" class="ex">3. Longest Substring Without Repeating Characters</a>、<a href="../76.%20Minimum-Window-Substring.cpp" class="ex">76. Minimum-Window-Substring</a>、<a href="../424.%20Longest%20Repeating%20Character%20Replacement.py" class="ex">424. Longest Repeating Character Replacement</a>、<a href="../567.%20Permutation%20in%20String.py" class="ex">567. Permutation in String</a></li></ul>
+</div></details>
+<details class="card" open id="前綴和-prefix-sum"><summary><h4>前綴和 (Prefix Sum)</h4></summary><div class="card-body">
+<p>核心：區間和 = 兩個前綴和相減，找「和為 k」就變成找「前面有沒有 pre - k」。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code>count = {<span class="t-num">0</span>: <span class="t-num">1</span>}                    <span class="t-com"># 前綴和 0 出現過 1 次（空前綴）</span>
+pre = ans = <span class="t-num">0</span>
+<span class="t-kw">for</span> x <span class="t-kw">in</span> nums:
+    pre += x
+    ans += count.<span class="t-fn">get</span>(pre - k, <span class="t-num">0</span>)  <span class="t-com"># 有幾個起點使區間和 = k</span>
+    count[pre] = count.<span class="t-fn">get</span>(pre, <span class="t-num">0</span>) + <span class="t-num">1</span></code></pre></div>
+<ul><li>0/1 個數相等：把 0 當 -1，就變成「和為 0 的最長子陣列」，hash 改存第一次出現的索引。</li><li>例題：<a href="../560.%20Subarray%20Sum%20Equals%20K.py" class="ex">560. Subarray Sum Equals K</a>、<a href="../525.%20Contiguous%20Array.cpp" class="ex">525. Contiguous Array</a>、<a href="../238.%20Product%20of%20Array%20Except%20Self.cpp" class="ex">238. Product of Array Except Self</a></li></ul>
+</div></details>
+<details class="card" open id="區間問題-intervals"><summary><h4>區間問題 (Intervals)</h4></summary><div class="card-body">
+<p>核心：先排序，再和「目前最後一個區間」比較。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code>intervals.<span class="t-fn">sort</span>(key=<span class="t-kw">lambda</span> x: x[<span class="t-num">0</span>])        <span class="t-com"># 合併：依起點排序</span>
+res = [intervals[<span class="t-num">0</span>]]
+<span class="t-kw">for</span> s, e <span class="t-kw">in</span> intervals[<span class="t-num">1</span>:]:
+    <span class="t-kw">if</span> s &lt;= res[-<span class="t-num">1</span>][<span class="t-num">1</span>]:                   <span class="t-com"># 重疊 → 合併</span>
+        res[-<span class="t-num">1</span>][<span class="t-num">1</span>] = <span class="t-fn">max</span>(res[-<span class="t-num">1</span>][<span class="t-num">1</span>], e)
+    <span class="t-kw">else</span>:
+        res.<span class="t-fn">append</span>([s, e])</code></pre></div>
+<ul><li>「最少移除 / 最多不重疊 / 最少箭數」：改成<strong>依終點排序</strong>，貪心保留結束最早的區間。</li><li>例題：<a href="../56.%20Merge%20Intervals.py" class="ex">56. Merge Intervals</a>、<a href="../57.%20Insert%20Interval.py" class="ex">57. Insert Interval</a>、<a href="../435.%20Non-overlapping%20Intervals.cpp" class="ex">435. Non-overlapping Intervals</a>、<a href="../452.%20Minimum%20Number%20of%20Arrows%20to%20Burst%20Balloons.cpp" class="ex">452. Minimum Number of Arrows to Burst Balloons</a></li></ul>
+</div></details>
+<details class="card" open id="掃描線-差分陣列-sweep-line"><summary><h4>掃描線 / 差分陣列 (Sweep Line)</h4></summary><div class="card-body">
+<p>核心：區間拆成「開始 +1、結束 -1」兩個事件，依時間掃過去累加。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code>events = []
+<span class="t-kw">for</span> s, e <span class="t-kw">in</span> intervals:
+    events += [(s, +<span class="t-num">1</span>), (e, -<span class="t-num">1</span>)]
+events.<span class="t-fn">sort</span>()                     <span class="t-com"># 同時間時 -1 排在 +1 前（區間是 [s, e) 時）</span>
+cur = best = <span class="t-num">0</span>
+<span class="t-kw">for</span> t, d <span class="t-kw">in</span> events:
+    cur += d
+    best = <span class="t-fn">max</span>(best, cur)         <span class="t-com"># 同時重疊的最大數量</span>
+
+<span class="t-com"># 差分陣列：對 [l, r] 全部加 v</span>
+diff[l] += v; diff[r + <span class="t-num">1</span>] -= v
+最後對 diff 做前綴和就是每個位置的值</code></pre></div>
+</div></details>
+<h3 id="堆疊-佇列與堆積-1">堆疊、佇列與堆積</h3>
+<details class="card" open id="堆疊-stack"><summary><h4>堆疊 (Stack)</h4></summary><div class="card-body">
+<p>核心：遇到「開始」就 push，遇到「結束」就 pop 出最近一個來配對。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code>pair = {<span class="t-str">&#x27;)&#x27;</span>: <span class="t-str">&#x27;(&#x27;</span>, <span class="t-str">&#x27;]&#x27;</span>: <span class="t-str">&#x27;[&#x27;</span>, <span class="t-str">&#x27;}&#x27;</span>: <span class="t-str">&#x27;{&#x27;</span>}
+stack = []
+<span class="t-kw">for</span> c <span class="t-kw">in</span> s:
+    <span class="t-kw">if</span> c <span class="t-kw">in</span> pair:
+        <span class="t-kw">if</span> <span class="t-kw">not</span> stack <span class="t-kw">or</span> stack.<span class="t-fn">pop</span>() != pair[c]: <span class="t-kw">return</span> <span class="t-kw">False</span>
+    <span class="t-kw">else</span>:
+        stack.<span class="t-fn">append</span>(c)
+<span class="t-kw">return</span> <span class="t-kw">not</span> stack</code></pre></div>
+<ul><li>運算式求值：數字 push，遇到運算子就 pop 兩個算完再 push 回去。</li><li>例題：<a href="../20.%20Valid%20Parentheses.cpp" class="ex">20. Valid Parentheses</a>、<a href="../150.%20Evaluate%20Reverse%20Polish%20Notation.py" class="ex">150. Evaluate Reverse Polish Notation</a>、<a href="../71.%20Simplify%20Path.cpp" class="ex">71. Simplify Path</a></li></ul>
+</div></details>
+<details class="card" open id="單調堆疊-單調佇列-monotonic-stack-queue"><summary><h4>單調堆疊 / 單調佇列 (Monotonic Stack / Queue)</h4></summary><div class="card-body">
+<p>核心：新元素進來時，把「再也不可能成為答案」的元素從尾端踢掉。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code><span class="t-com"># 下一個更大元素：stack 存索引，對應的值由底到頂遞減</span>
+res = [-<span class="t-num">1</span>] * n
+stack = []
+<span class="t-kw">for</span> i <span class="t-kw">in</span> <span class="t-fn">range</span>(n):
+    <span class="t-kw">while</span> stack <span class="t-kw">and</span> nums[stack[-<span class="t-num">1</span>]] &lt; nums[i]:
+        res[stack.<span class="t-fn">pop</span>()] = nums[i]   <span class="t-com"># i 就是被 pop 那個元素的「下一個更大」</span>
+    stack.<span class="t-fn">append</span>(i)
+
+<span class="t-com"># 視窗最大值：deque 存索引，對應的值遞減，隊頭就是最大值</span>
+dq = <span class="t-fn">deque</span>()
+<span class="t-kw">for</span> i <span class="t-kw">in</span> <span class="t-fn">range</span>(n):
+    <span class="t-kw">while</span> dq <span class="t-kw">and</span> nums[dq[-<span class="t-num">1</span>]] &lt;= nums[i]: dq.<span class="t-fn">pop</span>()
+    dq.<span class="t-fn">append</span>(i)
+    <span class="t-kw">if</span> dq[<span class="t-num">0</span>] &lt;= i - k: dq.<span class="t-fn">popleft</span>()       <span class="t-com"># 隊頭過期</span>
+    <span class="t-kw">if</span> i &gt;= k - <span class="t-num">1</span>: ans.<span class="t-fn">append</span>(nums[dq[<span class="t-num">0</span>]])</code></pre></div>
+<ul><li>環狀陣列：跑 <code>range(2n)</code>，用 <code>i % n</code> 取值。</li><li>例題：<a href="../739.%20Daily%20Temperatures.cpp" class="ex">739. Daily Temperatures</a>、<a href="../503.%20Next%20Greater%20Element%20II.cpp" class="ex">503. Next Greater Element II</a>、<a href="../239.%20Sliding%20Window%20Maximum.cpp" class="ex">239. Sliding Window Maximum</a>、<a href="../1696.%20Jump%20Game%20VI.cpp" class="ex">1696. Jump Game VI</a></li></ul>
+</div></details>
+<details class="card" open id="堆積-優先佇列-heap-priority-queue"><summary><h4>堆積 / 優先佇列 (Heap / Priority Queue)</h4></summary><div class="card-body">
+<p>核心：要「第 K 大」就維持一個大小 K 的<strong>小</strong>頂堆，堆頂就是答案。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code>heap = []
+<span class="t-kw">for</span> x <span class="t-kw">in</span> nums:
+    <span class="t-fn">heappush</span>(heap, x)
+    <span class="t-kw">if</span> <span class="t-fn">len</span>(heap) &gt; k: <span class="t-fn">heappop</span>(heap)   <span class="t-com"># 踢掉最小的，留下最大的 k 個</span>
+<span class="t-kw">return</span> heap[<span class="t-num">0</span>]                        <span class="t-com"># 第 k 大</span>
+
+<span class="t-com"># 資料流中位數：左邊大頂堆（存負數）放較小的一半，右邊小頂堆放較大的一半</span>
+<span class="t-com"># 每次插入後平衡，讓 len(left) == len(right) 或多 1</span></code></pre></div>
+<ul><li>Python 只有小頂堆，大頂堆就存 <code>-x</code>；要依多個欄位排序就存 tuple。</li><li>例題：<a href="../215.%20Kth%20Largest%20Element%20in%20an%20Array%20ver2.cpp" class="ex">215. Kth Largest Element in an Array ver2</a>、<a href="../703.%20Kth%20Largest%20Element%20in%20a%20Stream.py" class="ex">703. Kth Largest Element in a Stream</a>、<a href="../295.Find-Median-from-Data-Stream.cpp" class="ex">295.Find-Median-from-Data-Stream</a>、<a href="../621.%20Task%20Scheduler.py" class="ex">621. Task Scheduler</a></li></ul>
+</div></details>
+<h3 id="二分搜尋與排序-1">二分搜尋與排序</h3>
+<details class="card" open id="二分搜尋-binary-search"><summary><h4>二分搜尋 (Binary Search)</h4></summary><div class="card-body">
+<p>核心：答案有單調性（左邊全不行、右邊全行），二分找「第一個行的位置」。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code>lo, hi = 最小可能答案, 最大可能答案
+<span class="t-kw">while</span> lo &lt; hi:
+    mid = (lo + hi) // <span class="t-num">2</span>
+    <span class="t-kw">if</span> <span class="t-fn">ok</span>(mid):        <span class="t-com"># mid 可行 → 答案在 mid 或更左</span>
+        hi = mid
+    <span class="t-kw">else</span>:              <span class="t-com"># mid 不可行 → 答案在右邊</span>
+        lo = mid + <span class="t-num">1</span>
+<span class="t-kw">return</span> lo              <span class="t-com"># 第一個 ok 的值</span></code></pre></div>
+<ul><li>在陣列找值時 <code>ok(mid)</code> 就是 <code>nums[mid] &gt;= target</code>（等同 <code>bisect_left</code>）。</li><li>對答案二分：寫一個 <code>ok(x)</code> 檢查「答案是 x 時做不做得到」，通常是 O(n) 貪心。</li><li>旋轉陣列：先判斷 <code>mid</code> 落在哪一段有序的部分，再決定往哪邊縮。</li><li>例題：<a href="../34.%20Find%20First%20and%20Last%20Position%20of%20Element%20in%20Sorted%20Array.cpp" class="ex">34. Find First and Last Position of Element in Sorted Array</a>、<a href="../33.%20Search%20in%20Rotated%20Sorted%20Array.cpp" class="ex">33. Search in Rotated Sorted Array</a>、<a href="../875.%20Koko%20Eating%20Bananas.py" class="ex">875. Koko Eating Bananas</a>、<a href="../1011.%20Capacity%20To%20Ship%20Packages%20Within%20D%20Days.cpp" class="ex">1011. Capacity To Ship Packages Within D Days</a></li></ul>
+</div></details>
+<details class="card" open id="排序-quick-select-bucket-sort"><summary><h4>排序 / Quick Select / Bucket Sort</h4></summary><div class="card-body">
+<p>核心：Quick Select 只往「第 K 個所在的那一邊」遞迴，平均 O(n)。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code><span class="t-kw">def</span> <span class="t-fn">quick_select</span>(l, r, k):           <span class="t-com"># 找第 k 小（k 從 0 開始）</span>
+    pivot = nums[<span class="t-fn">random</span>(l, r)]
+    把 nums[l..r] 分成 &lt; pivot、== pivot、&gt; pivot 三段
+    <span class="t-kw">if</span> k 在 &lt; 段:  <span class="t-kw">return</span> <span class="t-fn">quick_select</span>(左段, k)
+    <span class="t-kw">if</span> k 在 == 段: <span class="t-kw">return</span> pivot
+    <span class="t-kw">return</span> <span class="t-fn">quick_select</span>(右段, k)
+
+<span class="t-com"># Bucket Sort：依頻率分桶，頻率最多 n</span>
+buckets = [[] <span class="t-kw">for</span> _ <span class="t-kw">in</span> <span class="t-fn">range</span>(n + <span class="t-num">1</span>)]
+<span class="t-kw">for</span> x, f <span class="t-kw">in</span> <span class="t-fn">Counter</span>(nums).<span class="t-fn">items</span>(): buckets[f].<span class="t-fn">append</span>(x)
+從頻率高的桶往低的桶取，直到取滿 k 個</code></pre></div>
+<ul><li>例題：<a href="../215.%20Kth%20Largest%20Element%20in%20an%20Array%20ver2.cpp" class="ex">215. Kth Largest Element in an Array ver2</a>、<a href="../347.%20Top%20K%20Frequent%20Elements.cpp" class="ex">347. Top K Frequent Elements</a>、<a href="../75.%20Sort%20Colors.cpp" class="ex">75. Sort Colors</a></li></ul>
+</div></details>
+<details class="card" open id="有序集合-ordered-set-treemap"><summary><h4>有序集合 (Ordered Set / TreeMap)</h4></summary><div class="card-body">
+<p>核心：邊插入邊維持排序，O(log n) 查前驅 / 後繼。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code><span class="t-kw">from</span> sortedcontainers <span class="t-kw">import</span> SortedList
+sl = <span class="t-fn">SortedList</span>()
+<span class="t-kw">for</span> x <span class="t-kw">in</span> nums:
+    i = sl.<span class="t-fn">bisect_left</span>(x - t)          <span class="t-com"># 第一個 &gt;= x - t 的元素</span>
+    <span class="t-kw">if</span> i &lt; <span class="t-fn">len</span>(sl) <span class="t-kw">and</span> sl[i] &lt;= x + t: <span class="t-kw">return</span> <span class="t-kw">True</span>
+    sl.<span class="t-fn">add</span>(x)
+    <span class="t-kw">if</span> <span class="t-fn">len</span>(sl) &gt; k: sl.<span class="t-fn">remove</span>(舊元素)   <span class="t-com"># 維持視窗大小</span></code></pre></div>
+<ul><li>C++ 對應：<code>set / multiset</code> 的 <code>lower_bound</code>、<code>upper_bound</code>。</li><li>例題：<a href="../220.Contains-Duplicate-III.cpp" class="ex">220.Contains-Duplicate-III</a>、<a href="../729.%20My%20Calendar.cpp" class="ex">729. My Calendar</a>、<a href="../715.Range-Module.cpp" class="ex">715.Range-Module</a></li></ul>
+</div></details>
+<h3 id="鏈結串列與設計-1">鏈結串列與設計</h3>
+<details class="card" open id="鏈結串列-linked-list"><summary><h4>鏈結串列 (Linked List)</h4></summary><div class="card-body">
+<p>核心：dummy head 處理頭節點變動；改指標前先存好 <code>next</code>。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code><span class="t-com"># 反轉</span>
+prev, cur = <span class="t-kw">None</span>, head
+<span class="t-kw">while</span> cur:
+    nxt = cur.next      <span class="t-com"># 1. 先存下一個</span>
+    cur.next = prev     <span class="t-com"># 2. 反轉指標</span>
+    prev, cur = cur, nxt
+<span class="t-kw">return</span> prev
+
+<span class="t-com"># dummy：頭節點可能被刪掉或改變時</span>
+dummy = <span class="t-fn">ListNode</span>(<span class="t-num">0</span>, head)
+cur = dummy
+... 操作 cur.next ...
+<span class="t-kw">return</span> dummy.next</code></pre></div>
+<ul><li>重排、回文：快慢指標找中點 → 反轉後半段 → 合併或比較。</li><li>例題：<a href="../206.%20Reverse%20Linked%20List.cpp" class="ex">206. Reverse Linked List</a>、<a href="../21.%20Merge%20Two%20Sorted%20Lists.cpp" class="ex">21. Merge Two Sorted Lists</a>、<a href="../143.%20Reorder%20List.py" class="ex">143. Reorder List</a>、<a href="../234.%20Palindrome%20Linked%20List.cpp" class="ex">234. Palindrome Linked List</a></li></ul>
+</div></details>
+<details class="card" open id="資料結構設計-design"><summary><h4>資料結構設計 (Design)</h4></summary><div class="card-body">
+<p>核心：先列出每個操作要求的複雜度，再挑能同時滿足的組合。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code>需要的操作                         → 結構
+O(1) 查找                          → Hash Map
+O(1) 刪除中間 + 維持順序           → Hash Map + 雙向鏈結串列（LRU）
+O(1) 刪除 + O(1) 隨機取            → Hash Map(值 -&gt; 索引) + 陣列，刪除時和最後一個交換
+O(1) 取最小值                      → Stack 每格多存「目前最小」
+取最大 / 最小、可插入               → Heap
+有序查詢（前驅、後繼、區間）        → Ordered Set / 二分搜尋</code></pre></div>
+<ul><li>例題：<a href="../146.%20LRU%20Cache.py" class="ex">146. LRU Cache</a>、<a href="../155.%20Min%20Stack.cpp" class="ex">155. Min Stack</a>、<a href="../380.%20Insert%20Delete%20GetRandom%20O%281%29.cpp" class="ex">380. Insert Delete GetRandom O(1)</a>、<a href="../295.Find-Median-from-Data-Stream.cpp" class="ex">295.Find-Median-from-Data-Stream</a></li></ul>
+</div></details>
+<h3 id="樹-1">樹</h3>
+<details class="card" open id="二元樹遍歷-tree-dfs-bfs"><summary><h4>二元樹遍歷 (Tree DFS / BFS)</h4></summary><div class="card-body">
+<p>核心：DFS 想「我需要左右子樹回傳什麼」；BFS 用 queue 一次處理一層。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code><span class="t-com"># DFS（後序）：子樹回傳資訊，自己組合</span>
+<span class="t-kw">def</span> <span class="t-fn">dfs</span>(node):
+    <span class="t-kw">if</span> <span class="t-kw">not</span> node: <span class="t-kw">return</span> 基本值
+    L = <span class="t-fn">dfs</span>(node.left)
+    R = <span class="t-fn">dfs</span>(node.right)
+    <span class="t-kw">return</span> 用 L、R、node.val 組出答案     <span class="t-com"># 例：1 + max(L, R) 是深度</span>
+
+<span class="t-com"># BFS：逐層</span>
+q = <span class="t-fn">deque</span>([root])
+<span class="t-kw">while</span> q:
+    <span class="t-kw">for</span> _ <span class="t-kw">in</span> <span class="t-fn">range</span>(<span class="t-fn">len</span>(q)):              <span class="t-com"># 這一層有幾個就處理幾個</span>
+        node = q.<span class="t-fn">popleft</span>()
+        處理 node
+        <span class="t-kw">if</span> node.left: q.<span class="t-fn">append</span>(node.left)
+        <span class="t-kw">if</span> node.right: q.<span class="t-fn">append</span>(node.right)</code></pre></div>
+<ul><li>需要「從根往下傳」的資訊（路徑和、深度）就當參數傳進去（前序）。</li><li>例題：<a href="../104.%20Maximum%20Depth%20of%20Binary%20Tree.cpp" class="ex">104. Maximum Depth of Binary Tree</a>、<a href="../226.%20Invert%20Binary%20Tree.cpp" class="ex">226. Invert Binary Tree</a>、<a href="../236.%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree%28ver2%29.cpp" class="ex">236. Lowest Common Ancestor of a Binary Tree(ver2)</a>、<a href="../637.%20Average%20of%20Levels%20in%20Binary%20Tree.cpp" class="ex">637. Average of Levels in Binary Tree</a></li></ul>
+</div></details>
+<details class="card" open id="二元搜尋樹-bst"><summary><h4>二元搜尋樹 (BST)</h4></summary><div class="card-body">
+<p>核心：中序遍歷是遞增序列；比根小往左、比根大往右。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code><span class="t-com"># 中序遍歷 = 由小到大</span>
+<span class="t-kw">def</span> <span class="t-fn">inorder</span>(node):
+    <span class="t-kw">if</span> <span class="t-kw">not</span> node: <span class="t-kw">return</span>
+    <span class="t-fn">inorder</span>(node.left)
+    處理 node.val          <span class="t-com"># 第 K 小、檢查遞增、相鄰最小差</span>
+    <span class="t-fn">inorder</span>(node.right)
+
+<span class="t-com"># 搜尋 / LCA：依大小決定走哪邊</span>
+<span class="t-kw">while</span> node:
+    <span class="t-kw">if</span> p.val &lt; node.val <span class="t-kw">and</span> q.val &lt; node.val: node = node.left
+    <span class="t-kw">elif</span> p.val &gt; node.val <span class="t-kw">and</span> q.val &gt; node.val: node = node.right
+    <span class="t-kw">else</span>: <span class="t-kw">return</span> node      <span class="t-com"># 分岔點就是 LCA</span></code></pre></div>
+<ul><li>例題：<a href="../230.%20Kth%20Smallest%20Element%20in%20a%20BST.cpp" class="ex">230. Kth Smallest Element in a BST</a>、<a href="../235.%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Search%20Tree.cpp" class="ex">235. Lowest Common Ancestor of a Binary Search Tree</a>、<a href="../530.%20Minimum%20Absolute%20Difference%20in%20BST.cpp" class="ex">530. Minimum Absolute Difference in BST</a>、<a href="../669.%20Trim%20a%20Binary%20Search%20Tree.cpp" class="ex">669. Trim a Binary Search Tree</a></li></ul>
+</div></details>
+<details class="card" open id="樹形-dp-tree-dp"><summary><h4>樹形 DP (Tree DP)</h4></summary><div class="card-body">
+<p>核心：每個節點回傳「多個狀態」給父節點，同時用全域變數記錄經過自己的最佳解。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code>best = -inf
+<span class="t-kw">def</span> <span class="t-fn">dfs</span>(node):
+    <span class="t-kw">if</span> <span class="t-kw">not</span> node: <span class="t-kw">return</span> <span class="t-num">0</span>
+    L = <span class="t-fn">max</span>(<span class="t-fn">dfs</span>(node.left), <span class="t-num">0</span>)      <span class="t-com"># 負的就不要</span>
+    R = <span class="t-fn">max</span>(<span class="t-fn">dfs</span>(node.right), <span class="t-num">0</span>)
+    best = <span class="t-fn">max</span>(best, node.val + L + R)   <span class="t-com"># 以 node 為轉折點的路徑</span>
+    <span class="t-kw">return</span> node.val + <span class="t-fn">max</span>(L, R)          <span class="t-com"># 往上只能帶一條邊</span></code></pre></div>
+<ul><li>回傳值 ≠ 答案：回傳的是「能接給父節點」的部分，答案另外更新。</li><li>詳見下方「DP 詳解 › 樹形 DP」。</li><li>例題：<a href="../124.%20Binary%20Tree%20Maximum%20Path%20Sum.cpp" class="ex">124. Binary Tree Maximum Path Sum</a>、<a href="../543.%20Diameter%20of%20Binary%20Tree.cpp" class="ex">543. Diameter of Binary Tree</a>、<a href="../337.%20House%20Robber%20III.cpp" class="ex">337. House Robber III</a></li></ul>
+</div></details>
+<details class="card" open id="前綴樹-trie"><summary><h4>前綴樹 (Trie)</h4></summary><div class="card-body">
+<p>核心：每個節點是一個字元，從根往下走就是前綴。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code><span class="t-kw">class</span> TrieNode:
+    children = {}          <span class="t-com"># 字元 -&gt; TrieNode</span>
+    is_end = <span class="t-kw">False</span>
+
+<span class="t-kw">def</span> <span class="t-fn">insert</span>(word):
+    node = root
+    <span class="t-kw">for</span> c <span class="t-kw">in</span> word:
+        node = node.children.<span class="t-fn">setdefault</span>(c, <span class="t-fn">TrieNode</span>())
+    node.is_end = <span class="t-kw">True</span>
+
+<span class="t-kw">def</span> <span class="t-fn">search</span>(word):          <span class="t-com"># startsWith 就是最後不檢查 is_end</span>
+    node = root
+    <span class="t-kw">for</span> c <span class="t-kw">in</span> word:
+        <span class="t-kw">if</span> c <span class="t-kw">not</span> <span class="t-kw">in</span> node.children: <span class="t-kw">return</span> <span class="t-kw">False</span>
+        node = node.children[c]
+    <span class="t-kw">return</span> node.is_end</code></pre></div>
+<ul><li>萬用字元 <code>.</code>：遇到時對所有 children 遞迴。</li><li>網格找多個單字：把字典建成 Trie，DFS 網格時同步在 Trie 上走，走不下去就剪枝。</li><li>例題：<a href="../208.%20Implement%20Trie%20%28Prefix%20Tree%29.cpp" class="ex">208. Implement Trie (Prefix Tree)</a>、<a href="../211.%20Design%20Add%20and%20Search%20Words%20Data%20Structure.py" class="ex">211. Design Add and Search Words Data Structure</a>、<a href="../212.%20Word%20Search%20II.py" class="ex">212. Word Search II</a></li></ul>
+</div></details>
+<details class="card" open id="線段樹-樹狀陣列-segment-tree-bit"><summary><h4>線段樹 / 樹狀陣列 (Segment Tree / BIT)</h4></summary><div class="card-body">
+<p>核心：把區間拆成 O(log n) 段預先算好的區塊。只需要「單點修改 + 前綴和」時，用 BIT 最短。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code><span class="t-com"># BIT（索引從 1 開始）</span>
+<span class="t-kw">def</span> <span class="t-fn">update</span>(i, delta):
+    <span class="t-kw">while</span> i &lt;= n:
+        tree[i] += delta
+        i += i &amp; -i            <span class="t-com"># 往上更新負責 i 的區塊</span>
+<span class="t-kw">def</span> <span class="t-fn">query</span>(i):                  <span class="t-com"># 前綴和 nums[1..i]</span>
+    s = <span class="t-num">0</span>
+    <span class="t-kw">while</span> i &gt; <span class="t-num">0</span>:
+        s += tree[i]
+        i -= i &amp; -i
+    <span class="t-kw">return</span> s
+區間和 [l, r] = <span class="t-fn">query</span>(r) - <span class="t-fn">query</span>(l - <span class="t-num">1</span>)</code></pre></div>
+<ul><li>要區間最值或區間修改時才需要線段樹。</li><li>例題：<a href="../307.%20Range%20Sum%20Query%20-%20Mutable.cpp" class="ex">307. Range Sum Query - Mutable</a></li></ul>
+</div></details>
+<h3 id="圖-1">圖</h3>
+<details class="card" open id="圖的遍歷-graph-grid-dfs-bfs"><summary><h4>圖的遍歷 (Graph / Grid DFS &amp; BFS)</h4></summary><div class="card-body">
+<p>核心：走過就標記，每個點只處理一次。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code><span class="t-kw">def</span> <span class="t-fn">dfs</span>(r, c):
+    <span class="t-kw">if</span> 出界 <span class="t-kw">or</span> grid[r][c] != <span class="t-str">&#x27;1&#x27;</span>: <span class="t-kw">return</span>
+    grid[r][c] = <span class="t-str">&#x27;#&#x27;</span>                     <span class="t-com"># 標記已拜訪（或用 visited set）</span>
+    <span class="t-kw">for</span> dr, dc <span class="t-kw">in</span> [(<span class="t-num">1</span>,<span class="t-num">0</span>), (-<span class="t-num">1</span>,<span class="t-num">0</span>), (<span class="t-num">0</span>,<span class="t-num">1</span>), (<span class="t-num">0</span>,-<span class="t-num">1</span>)]:
+        <span class="t-fn">dfs</span>(r + dr, c + dc)
+
+<span class="t-kw">for</span> r <span class="t-kw">in</span> <span class="t-fn">range</span>(R):
+    <span class="t-kw">for</span> c <span class="t-kw">in</span> <span class="t-fn">range</span>(C):
+        <span class="t-kw">if</span> grid[r][c] == <span class="t-str">&#x27;1&#x27;</span>:
+            islands += <span class="t-num">1</span>; <span class="t-fn">dfs</span>(r, c)</code></pre></div>
+<ul><li>「被包圍、能流到邊界」：反過來從邊界出發 DFS，標記到不了的就是答案。</li><li>二分圖：DFS / BFS 染色，鄰居同色就不是二分圖。</li><li>例題：<a href="../200.%20Number%20of%20Islands.py" class="ex">200. Number of Islands</a>、<a href="../695.%20Max%20Area%20of%20Island.py" class="ex">695. Max Area of Island</a>、<a href="../130.%20Surrounded%20Regions.py" class="ex">130. Surrounded Regions</a>、<a href="../417.%20Pacific%20Atlantic%20Water%20Flow.py" class="ex">417. Pacific Atlantic Water Flow</a>、<a href="../785.%20Is%20Graph%20Bipartite%3F.cpp" class="ex">785. Is Graph Bipartite?</a></li></ul>
+</div></details>
+<details class="card" open id="bfs-最短路徑-無權重"><summary><h4>BFS 最短路徑 (無權重)</h4></summary><div class="card-body">
+<p>核心：BFS 一層一層往外擴，第一次碰到終點時的層數就是最短距離。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code>q = <span class="t-fn">deque</span>(所有起點)               <span class="t-com"># 多源：全部起點一起放進去</span>
+visited = <span class="t-fn">set</span>(所有起點)
+steps = <span class="t-num">0</span>
+<span class="t-kw">while</span> q:
+    <span class="t-kw">for</span> _ <span class="t-kw">in</span> <span class="t-fn">range</span>(<span class="t-fn">len</span>(q)):
+        node = q.<span class="t-fn">popleft</span>()
+        <span class="t-kw">if</span> node == target: <span class="t-kw">return</span> steps
+        <span class="t-kw">for</span> nxt <span class="t-kw">in</span> <span class="t-fn">neighbors</span>(node):
+            <span class="t-kw">if</span> nxt <span class="t-kw">not</span> <span class="t-kw">in</span> visited:
+                visited.<span class="t-fn">add</span>(nxt)      <span class="t-com"># 放進 queue 時就標記，避免重複加入</span>
+                q.<span class="t-fn">append</span>(nxt)
+    steps += <span class="t-num">1</span>
+<span class="t-kw">return</span> -<span class="t-num">1</span></code></pre></div>
+<ul><li>例題：<a href="../994.%20Rotting%20Oranges.py" class="ex">994. Rotting Oranges</a>、<a href="../1091.%20Shortest%20Path%20in%20Binary%20Matrix.py" class="ex">1091. Shortest Path in Binary Matrix</a>、<a href="../127.%20Word%20Ladder.py" class="ex">127. Word Ladder</a></li></ul>
+</div></details>
+<details class="card" open id="拓撲排序-topological-sort"><summary><h4>拓撲排序 (Topological Sort)</h4></summary><div class="card-body">
+<p>核心：不斷拿掉「沒有前置條件（入度 0）」的點。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code>indeg = [<span class="t-num">0</span>] * n
+<span class="t-kw">for</span> a, b <span class="t-kw">in</span> edges:                <span class="t-com"># b -&gt; a（先修 b 才能修 a）</span>
+    adj[b].<span class="t-fn">append</span>(a); indeg[a] += <span class="t-num">1</span>
+q = <span class="t-fn">deque</span>(i <span class="t-kw">for</span> i <span class="t-kw">in</span> <span class="t-fn">range</span>(n) <span class="t-kw">if</span> indeg[i] == <span class="t-num">0</span>)
+order = []
+<span class="t-kw">while</span> q:
+    u = q.<span class="t-fn">popleft</span>(); order.<span class="t-fn">append</span>(u)
+    <span class="t-kw">for</span> v <span class="t-kw">in</span> adj[u]:
+        indeg[v] -= <span class="t-num">1</span>
+        <span class="t-kw">if</span> indeg[v] == <span class="t-num">0</span>: q.<span class="t-fn">append</span>(v)
+<span class="t-kw">return</span> order <span class="t-kw">if</span> <span class="t-fn">len</span>(order) == n <span class="t-kw">else</span> []   <span class="t-com"># 少於 n 個 → 有環</span></code></pre></div>
+<ul><li>例題：<a href="../207.%20Course%20Schedule.cpp" class="ex">207. Course Schedule</a>、<a href="../210.%20Course%20Schedule%20II.cpp" class="ex">210. Course Schedule II</a></li></ul>
+</div></details>
+<details class="card" open id="並查集-union-find"><summary><h4>並查集 (Union Find)</h4></summary><div class="card-body">
+<p>核心：每個集合選一個代表，<code>find</code> 找代表、<code>union</code> 把兩個代表接起來。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code>parent = <span class="t-fn">list</span>(<span class="t-fn">range</span>(n))
+<span class="t-kw">def</span> <span class="t-fn">find</span>(x):
+    <span class="t-kw">if</span> parent[x] != x:
+        parent[x] = <span class="t-fn">find</span>(parent[x])   <span class="t-com"># 路徑壓縮</span>
+    <span class="t-kw">return</span> parent[x]
+<span class="t-kw">def</span> <span class="t-fn">union</span>(a, b):
+    ra, rb = <span class="t-fn">find</span>(a), <span class="t-fn">find</span>(b)
+    <span class="t-kw">if</span> ra == rb: <span class="t-kw">return</span> <span class="t-kw">False</span>         <span class="t-com"># 本來就連通 → 這條邊造成環</span>
+    parent[ra] = rb
+    <span class="t-kw">return</span> <span class="t-kw">True</span></code></pre></div>
+<ul><li>連通塊數量 = n − 成功 union 的次數。</li><li>例題：<a href="../684.%20Redundant%20Connection.cpp" class="ex">684. Redundant Connection</a></li></ul>
+</div></details>
+<details class="card" open id="加權最短路徑-dijkstra-bellman-ford"><summary><h4>加權最短路徑 (Dijkstra / Bellman-Ford)</h4></summary><div class="card-body">
+<p>核心：Dijkstra 每次從 heap 拿「目前最近」的點，確定它的最短距離；Bellman-Ford 把所有邊鬆弛 K 輪。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code><span class="t-com"># Dijkstra（權重不可為負）</span>
+dist = {src: <span class="t-num">0</span>}
+pq = [(<span class="t-num">0</span>, src)]
+<span class="t-kw">while</span> pq:
+    d, u = <span class="t-fn">heappop</span>(pq)
+    <span class="t-kw">if</span> d &gt; dist[u]: <span class="t-kw">continue</span>          <span class="t-com"># 舊資料，跳過</span>
+    <span class="t-kw">for</span> v, w <span class="t-kw">in</span> adj[u]:
+        <span class="t-kw">if</span> d + w &lt; dist.<span class="t-fn">get</span>(v, inf):
+            dist[v] = d + w
+            <span class="t-fn">heappush</span>(pq, (d + w, v))
+
+<span class="t-com"># Bellman-Ford（最多 K 次轉機 = 最多 K+1 條邊）</span>
+dist = [inf] * n; dist[src] = <span class="t-num">0</span>
+<span class="t-kw">for</span> _ <span class="t-kw">in</span> <span class="t-fn">range</span>(K + <span class="t-num">1</span>):
+    tmp = dist[:]                     <span class="t-com"># 用上一輪的結果，避免同一輪連續走多條邊</span>
+    <span class="t-kw">for</span> u, v, w <span class="t-kw">in</span> edges:
+        tmp[v] = <span class="t-fn">min</span>(tmp[v], dist[u] + w)
+    dist = tmp</code></pre></div>
+<ul><li>例題：<a href="../743.%20Network%20Delay%20Time.py" class="ex">743. Network Delay Time</a>、<a href="../787.%20Cheapest%20Flights%20Within%20K%20Stops.py" class="ex">787. Cheapest Flights Within K Stops</a></li></ul>
+</div></details>
+<details class="card" open id="最小生成樹-mst-prim-kruskal"><summary><h4>最小生成樹 (MST: Prim / Kruskal)</h4></summary><div class="card-body">
+<p>核心：Kruskal 從最便宜的邊開始挑，會成環就跳過。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code><span class="t-com"># Kruskal</span>
+edges.<span class="t-fn">sort</span>(key=<span class="t-kw">lambda</span> e: e.w)
+total = used = <span class="t-num">0</span>
+<span class="t-kw">for</span> u, v, w <span class="t-kw">in</span> edges:
+    <span class="t-kw">if</span> <span class="t-fn">union</span>(u, v):                   <span class="t-com"># 不成環才選</span>
+        total += w; used += <span class="t-num">1</span>
+        <span class="t-kw">if</span> used == n - <span class="t-num">1</span>: <span class="t-kw">break</span>
+
+<span class="t-com"># Prim：從任一點出發，heap 存 (邊權, 點)，每次拿最便宜且未加入的點</span></code></pre></div>
+<ul><li>稠密圖（任兩點都有邊，例如給一堆座標）用 Prim 比較好。</li><li>例題：<a href="../1584.%20Min%20Cost%20to%20Connect%20All%20Points.py" class="ex">1584. Min Cost to Connect All Points</a></li></ul>
+</div></details>
+<details class="card" open id="進階圖論-euler-path-tarjan"><summary><h4>進階圖論 (Euler Path / Tarjan)</h4></summary><div class="card-body">
+<p>核心：Euler Path 邊走邊刪邊，走到死路才記錄；Tarjan 看子樹能不能繞回祖先。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code><span class="t-com"># Hierholzer：每條邊恰好走一次</span>
+<span class="t-kw">def</span> <span class="t-fn">dfs</span>(u):
+    <span class="t-kw">while</span> adj[u]:
+        v = adj[u].<span class="t-fn">pop</span>()      <span class="t-com"># 用掉這條邊</span>
+        <span class="t-fn">dfs</span>(v)
+    path.<span class="t-fn">append</span>(u)            <span class="t-com"># 後序加入</span>
+path.<span class="t-fn">reverse</span>()
+
+<span class="t-com"># Tarjan 找橋</span>
+<span class="t-kw">def</span> <span class="t-fn">dfs</span>(u, parent):
+    disc[u] = low[u] = timer; timer += <span class="t-num">1</span>
+    <span class="t-kw">for</span> v <span class="t-kw">in</span> adj[u]:
+        <span class="t-kw">if</span> v == parent: <span class="t-kw">continue</span>
+        <span class="t-kw">if</span> v 未拜訪:
+            <span class="t-fn">dfs</span>(v, u)
+            low[u] = <span class="t-fn">min</span>(low[u], low[v])
+            <span class="t-kw">if</span> low[v] &gt; disc[u]: (u, v) 是橋   <span class="t-com"># v 的子樹繞不回 u 以上</span>
+        <span class="t-kw">else</span>:
+            low[u] = <span class="t-fn">min</span>(low[u], disc[v])</code></pre></div>
+</div></details>
+<h3 id="搜尋與分治-1">搜尋與分治</h3>
+<details class="card" open id="回溯-backtracking"><summary><h4>回溯 (Backtracking)</h4></summary><div class="card-body">
+<p>核心：做選擇 → 遞迴 → 撤銷選擇，把所有可能走過一遍。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code>res, path = [], []
+<span class="t-kw">def</span> <span class="t-fn">backtrack</span>(start):
+    <span class="t-kw">if</span> 達成條件:
+        res.<span class="t-fn">append</span>(path[:]); <span class="t-kw">return</span>       <span class="t-com"># 記得複製</span>
+    <span class="t-kw">for</span> i <span class="t-kw">in</span> <span class="t-fn">range</span>(start, n):
+        <span class="t-kw">if</span> i &gt; start <span class="t-kw">and</span> nums[i] == nums[i-<span class="t-num">1</span>]: <span class="t-kw">continue</span>   <span class="t-com"># 去重（需先排序）</span>
+        <span class="t-kw">if</span> 不可能成功: <span class="t-kw">break</span>                                <span class="t-com"># 剪枝</span>
+        path.<span class="t-fn">append</span>(nums[i])
+        <span class="t-fn">backtrack</span>(i + <span class="t-num">1</span>)                  <span class="t-com"># 可重複選同一個 → 傳 i</span>
+        path.<span class="t-fn">pop</span>()</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>題型</th><th>差別</th></tr></thead><tbody><tr><td>子集 / 組合</td><td>用 <code>start</code> 避免回頭選，每個節點（子集）或達到長度（組合）就收集</td></tr><tr><td>排列</td><td>不用 <code>start</code>，改用 <code>used[i]</code> 記錄哪些已經用過</td></tr><tr><td>元素可重複選</td><td>遞迴傳 <code>i</code> 而不是 <code>i + 1</code></td></tr><tr><td>輸入有重複值</td><td>先排序，同一層跳過相同的值</td></tr></tbody></table></div>
+<ul><li>例題：<a href="../78.%20Subsets.py" class="ex">78. Subsets</a>、<a href="../46.%20Permutations.py" class="ex">46. Permutations</a>、<a href="../39.%20Combination%20Sum.py" class="ex">39. Combination Sum</a>、<a href="../40.%20Combination%20Sum%20II.py" class="ex">40. Combination Sum II</a>、<a href="../90.%20Subsets%20II.py" class="ex">90. Subsets II</a>、<a href="../79.%20Word%20Search.py" class="ex">79. Word Search</a></li></ul>
+</div></details>
+<details class="card" open id="分治-divide-and-conquer"><summary><h4>分治 (Divide and Conquer)</h4></summary><div class="card-body">
+<p>核心：切開 → 各自解 → 合併。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code><span class="t-kw">def</span> <span class="t-fn">solve</span>(lo, hi):
+    <span class="t-kw">if</span> lo &gt; hi: <span class="t-kw">return</span> 基本值
+    mid = 選切點                 <span class="t-com"># 中點、根節點位置、運算子位置</span>
+    left = <span class="t-fn">solve</span>(lo, mid - <span class="t-num">1</span>)
+    right = <span class="t-fn">solve</span>(mid + <span class="t-num">1</span>, hi)
+    <span class="t-kw">return</span> 合併(left, right, mid)</code></pre></div>
+<ul><li>用前序 + 中序建樹：前序第一個是根，用 hash 查根在中序的位置，左右分開遞迴。</li><li>例題：<a href="../105.%20Construct%20Binary%20Tree%20from%20Preorder%20and%20Inorder%20Traversal.cpp" class="ex">105. Construct Binary Tree from Preorder and Inorder Traversal</a>、<a href="../108.%20Convert%20Sorted%20Array%20to%20Binary%20Search%20Tree.cpp" class="ex">108. Convert Sorted Array to Binary Search Tree</a>、<a href="../241.%20Different%20Ways%20to%20Add%20Parentheses.cpp" class="ex">241. Different Ways to Add Parentheses</a></li></ul>
+</div></details>
+<h3 id="貪心-數學與位元-1">貪心、數學與位元</h3>
+<details class="card" open id="貪心-greedy"><summary><h4>貪心 (Greedy)</h4></summary><div class="card-body">
+<p>核心：每一步選當下最好的，並且能說明「換成其他選擇不會更好」。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code><span class="t-com"># 跳躍遊戲：維護目前能到達的最遠位置</span>
+far = <span class="t-num">0</span>
+<span class="t-kw">for</span> i <span class="t-kw">in</span> <span class="t-fn">range</span>(n):
+    <span class="t-kw">if</span> i &gt; far: <span class="t-kw">return</span> <span class="t-kw">False</span>      <span class="t-com"># 走不到 i</span>
+    far = <span class="t-fn">max</span>(far, i + nums[i])
+<span class="t-kw">return</span> <span class="t-kw">True</span>
+
+<span class="t-com"># 最少跳幾次：BFS 的概念，[目前這一跳的範圍] 走完才 +1</span>
+jumps = end = far = <span class="t-num">0</span>
+<span class="t-kw">for</span> i <span class="t-kw">in</span> <span class="t-fn">range</span>(n - <span class="t-num">1</span>):
+    far = <span class="t-fn">max</span>(far, i + nums[i])
+    <span class="t-kw">if</span> i == end:
+        jumps += <span class="t-num">1</span>; end = far</code></pre></div>
+<ul><li>想不出貪心策略時，先考慮 DP；能證明「局部最佳 = 全域最佳」才用貪心。</li><li>例題：<a href="../55.%20Jump%20Game.py" class="ex">55. Jump Game</a>、<a href="../45.%20Jump%20Game%20II.py" class="ex">45. Jump Game II</a>、<a href="../134.%20Gas%20Station.py" class="ex">134. Gas Station</a>、<a href="../763.%20Partition%20Labels.cpp" class="ex">763. Partition Labels</a>、<a href="../621.%20Task%20Scheduler.py" class="ex">621. Task Scheduler</a></li></ul>
+</div></details>
+<details class="card" open id="數學-math-number-theory"><summary><h4>數學 (Math &amp; Number Theory)</h4></summary><div class="card-body">
+<div class="code"><button class="copy" title="複製">複製</button><pre><code><span class="t-fn">gcd</span>(a, b) = a <span class="t-kw">if</span> b == <span class="t-num">0</span> <span class="t-kw">else</span> <span class="t-fn">gcd</span>(b, a % b)
+
+<span class="t-com"># 埃氏篩：找 &lt; n 的所有質數</span>
+is_prime = [<span class="t-kw">True</span>] * n
+<span class="t-kw">for</span> i <span class="t-kw">in</span> <span class="t-fn">range</span>(<span class="t-num">2</span>, <span class="t-fn">int</span>(n ** <span class="t-num">0</span>.<span class="t-num">5</span>) + <span class="t-num">1</span>):
+    <span class="t-kw">if</span> is_prime[i]:
+        <span class="t-kw">for</span> j <span class="t-kw">in</span> <span class="t-fn">range</span>(i * i, n, i): is_prime[j] = <span class="t-kw">False</span>
+
+<span class="t-com"># 快速冪 x^n</span>
+res = <span class="t-num">1</span>
+<span class="t-kw">while</span> n:
+    <span class="t-kw">if</span> n &amp; <span class="t-num">1</span>: res *= x
+    x *= x
+    n &gt;&gt;= <span class="t-num">1</span></code></pre></div>
+<ul><li>斜率當 hash key 時，用約分後的 <code>(dy/g, dx/g)</code> 避免浮點誤差。</li><li>例題：<a href="../204.%20Count%20Primes.cpp" class="ex">204. Count Primes</a>、<a href="../149.%20Max%20Points%20on%20a%20Line.cpp" class="ex">149. Max Points on a Line</a>、<a href="../172.%20Factorial%20Trailing%20Zeroes.cpp" class="ex">172. Factorial Trailing Zeroes</a></li></ul>
+</div></details>
+<details class="card" open id="位元運算-bit-manipulation"><summary><h4>位元運算 (Bit Manipulation)</h4></summary><div class="card-body">
+<div class="code"><button class="copy" title="複製">複製</button><pre><code>x ^ x = 0, x ^ 0 = x       → 全部 XOR 起來，成對的會抵銷
+n &amp; (n - 1)                → 去掉最低位的 1（數 1 的個數、判斷 2 的冪）
+n &amp; -n                     → 只留最低位的 1（分組、BIT）
+(n &gt;&gt; i) &amp; 1               → 第 i 位
+mask 枚舉子集：for mask in range(1 &lt;&lt; n)</code></pre></div>
+<ul><li>例題：<a href="../136.%20Single%20Number.cpp" class="ex">136. Single Number</a>、<a href="../260.%20Single%20Number%20III.cpp" class="ex">260. Single Number III</a>、<a href="../338.%20Counting%20Bits.cpp" class="ex">338. Counting Bits</a>、<a href="../461.%20Hamming%20Distance.cpp" class="ex">461. Hamming Distance</a></li></ul>
+</div></details>
+<details class="card" open id="博弈-game-theory"><summary><h4>博弈 (Game Theory)</h4></summary><div class="card-body">
+<p>核心：<code>dp</code> 記「目前輪到的人」能領先對手多少，對手的領先就是自己的落後。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code><span class="t-com"># 兩端取數：dp[i][j] = 在 nums[i..j] 中，先手比後手多拿多少</span>
+dp[i][i] = nums[i]
+dp[i][j] = <span class="t-fn">max</span>(nums[i] - dp[i+<span class="t-num">1</span>][j], nums[j] - dp[i][j-<span class="t-num">1</span>])
+先手贏 ⇔ dp[<span class="t-num">0</span>][n-<span class="t-num">1</span>] &gt;= <span class="t-num">0</span></code></pre></div>
+<ul><li>屬於區間 DP 的一種，詳見下方「DP 詳解 › 區間 DP」。</li></ul>
+</div></details>
+<details class="card" open id="矩陣與模擬-matrix-simulation"><summary><h4>矩陣與模擬 (Matrix &amp; Simulation)</h4></summary><div class="card-body">
+<div class="code"><button class="copy" title="複製">複製</button><pre><code><span class="t-com"># 方向陣列：右、下、左、上（螺旋走訪時撞牆就換下一個方向）</span>
+dirs = [(<span class="t-num">0</span>,<span class="t-num">1</span>), (<span class="t-num">1</span>,<span class="t-num">0</span>), (<span class="t-num">0</span>,-<span class="t-num">1</span>), (-<span class="t-num">1</span>,<span class="t-num">0</span>)]
+
+<span class="t-com"># 順時針旋轉 90° = 轉置 + 每列反轉</span>
+<span class="t-kw">for</span> i <span class="t-kw">in</span> <span class="t-fn">range</span>(n):
+    <span class="t-kw">for</span> j <span class="t-kw">in</span> <span class="t-fn">range</span>(i + <span class="t-num">1</span>, n): m[i][j], m[j][i] = m[j][i], m[i][j]
+<span class="t-kw">for</span> row <span class="t-kw">in</span> m: row.<span class="t-fn">reverse</span>()
+
+<span class="t-com"># 二維 ↔ 一維索引：idx = r * C + c，r, c = divmod(idx, C)</span></code></pre></div>
+<ul><li>例題：<a href="../74.%20Search%20a%202D%20Matrix.py" class="ex">74. Search a 2D Matrix</a>、<a href="../566.%20Reshape%20the%20Matrix.cpp" class="ex">566. Reshape the Matrix</a>、<a href="../766.%20Toeplitz%20Matrix.cpp" class="ex">766. Toeplitz Matrix</a></li></ul>
+</div></details>
+<hr>
+<h2 id="dp-詳解-種類與選擇">DP 詳解：種類與選擇</h2>
+<h3 id="dp-五步驟">DP 五步驟</h3>
+<p>不管哪一種 DP，都照這五步寫：</p>
+<ol><li><strong>定義狀態</strong>：<code>dp[...]</code> 代表什麼？用一句中文講清楚（例如「以 i 結尾的最長遞增子序列長度」）。</li><li><strong>轉移式</strong>：最後一步有哪些選擇？<code>dp[i]</code> 由哪些更小的狀態組成？</li><li><strong>初始值</strong>：最小的子問題答案是什麼？不可能的狀態設成 <code>inf</code> / <code>-inf</code> / <code>0</code>。</li><li><strong>計算順序</strong>：確保算 <code>dp[i]</code> 時，它依賴的狀態都已經算好。</li><li><strong>答案位置</strong>：是 <code>dp[n]</code>、<code>dp[n-1]</code>，還是 <code>max(dp)</code>？</li></ol>
+<p>想不出表格時，先寫<strong>遞迴 + 記憶化</strong>（top-down），再改成表格（bottom-up）：</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code>@cache
+<span class="t-kw">def</span> <span class="t-fn">f</span>(狀態):
+    <span class="t-kw">if</span> 基本情況: <span class="t-kw">return</span> 基本值
+    <span class="t-kw">return</span> <span class="t-fn">best</span>(<span class="t-fn">f</span>(下一個狀態) + 代價 <span class="t-kw">for</span> 每個選擇)</code></pre></div>
+<h3 id="先判斷是哪一種-dp">先判斷是哪一種 DP</h3>
+<div class="table-wrap"><table><thead><tr><th>題目長什麼樣子</th><th>用哪種 DP</th></tr></thead><tbody><tr><td>一個序列，答案由「前面的位置」推出</td><td><strong>線性 DP</strong></td></tr><tr class="sub"><td>↳ 只看前 1~2 格（爬樓梯、打家劫舍）</td><td>A. 前幾格型</td></tr><tr class="sub"><td>↳ 要看前面所有 j &lt; i（LIS、Word Break）</td><td>B. 枚舉前一個位置型</td></tr><tr class="sub"><td>↳ 問「連續子陣列」的最大和 / 最大乘積</td><td>C. 以 i 結尾型</td></tr><tr><td>二維網格，只能往右 / 往下走</td><td><strong>網格 DP</strong></td></tr><tr><td>兩個字串 / 兩個序列互相比較</td><td><strong>雙序列 DP</strong></td></tr><tr><td>從物品中挑一些，湊到某個總和 / 容量</td><td><strong>背包 DP</strong></td></tr><tr class="sub"><td>↳ 每個物品最多用一次</td><td>0/1 背包</td></tr><tr class="sub"><td>↳ 每個物品可以用無限次</td><td>完全背包</td></tr><tr class="sub"><td>↳ 問「排列數」（順序不同算不同種）</td><td>外圈容量、內圈物品</td></tr><tr><td>每一步處於幾種「身分」之一，身分之間有轉換規則</td><td><strong>狀態機 DP</strong></td></tr><tr><td>答案取決於「怎麼切 / 合併子區間 [i, j]」</td><td><strong>區間 DP</strong></td></tr><tr><td>輸入是樹，節點的答案由子樹決定</td><td><strong>樹形 DP</strong></td></tr><tr><td>n ≤ 20，要記住「哪些已經用過」</td><td><strong>狀態壓縮 DP</strong></td></tr></tbody></table></div>
+<h3 id="一覽表">一覽表</h3>
+<div class="table-wrap"><table><thead><tr><th>種類</th><th>狀態定義</th><th>轉移（簡寫）</th><th>計算順序</th><th>複雜度</th></tr></thead><tbody><tr><td>線性 A 前幾格</td><td><code>dp[i]</code> = 前 i 個的答案</td><td><code>dp[i-1]</code>、<code>dp[i-2]</code></td><td>i 從小到大</td><td>O(n)，可壓成 O(1) 空間</td></tr><tr><td>線性 B 枚舉 j</td><td><code>dp[i]</code> = 以 i 結尾 / 前 i 個的答案</td><td>所有 <code>dp[j], j &lt; i</code></td><td>i 外圈、j 內圈</td><td>O(n²)</td></tr><tr><td>線性 C 以 i 結尾</td><td><code>cur</code> = 以 i 結尾的最佳子陣列</td><td><code>max(x, cur + x)</code></td><td>一次掃描</td><td>O(n)，O(1) 空間</td></tr><tr><td>網格</td><td><code>dp[i][j]</code> = 走到 (i, j) 的答案</td><td>上方、左方</td><td>列由上到下、行由左到右</td><td>O(mn)</td></tr><tr><td>雙序列</td><td><code>dp[i][j]</code> = <code>s[:i]</code> 和 <code>t[:j]</code> 的答案</td><td>左上、上、左</td><td>同網格</td><td>O(mn)</td></tr><tr><td>0/1 背包</td><td><code>dp[c]</code> = 容量 c 的答案</td><td><code>dp[c - w]</code></td><td>物品外圈、容量<strong>倒序</strong></td><td>O(n·C)</td></tr><tr><td>完全背包</td><td><code>dp[c]</code> = 容量 c 的答案</td><td><code>dp[c - w]</code></td><td>物品外圈、容量<strong>正序</strong></td><td>O(n·C)</td></tr><tr><td>狀態機</td><td>每個狀態一個變數</td><td>依狀態轉換圖</td><td>一次掃描</td><td>O(n·狀態數)</td></tr><tr><td>區間</td><td><code>dp[i][j]</code> = 區間 [i, j] 的答案</td><td>枚舉切點 k</td><td>區間長度由短到長</td><td>O(n³) 或 O(n²)</td></tr><tr><td>樹形</td><td>每個節點回傳 tuple</td><td>左右子樹的回傳值</td><td>後序 DFS</td><td>O(n)</td></tr><tr><td>狀態壓縮</td><td><code>dp[mask][i]</code></td><td>加入一個新元素</td><td>mask 由小到大</td><td>O(2ⁿ·n²)</td></tr></tbody></table></div>
+<h3 id="1-線性-dp">1. 線性 DP</h3>
+<details class="card" open id="a-前幾格型"><summary><h4>A. 前幾格型</h4></summary><div class="card-body">
+<p><code>dp[i]</code> 只依賴 <code>dp[i-1]</code>、<code>dp[i-2]</code> 這些固定的前幾格。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code>dp[<span class="t-num">0</span>], dp[<span class="t-num">1</span>] = 基本值
+<span class="t-kw">for</span> i <span class="t-kw">in</span> <span class="t-fn">range</span>(<span class="t-num">2</span>, n + <span class="t-num">1</span>):
+    dp[i] = <span class="t-fn">f</span>(dp[i-<span class="t-num">1</span>], dp[i-<span class="t-num">2</span>])
+
+<span class="t-com"># 爬樓梯：dp[i] = dp[i-1] + dp[i-2]</span>
+<span class="t-com"># 打家劫舍：dp[i] = max(dp[i-1],              # 不偷 i</span>
+<span class="t-com">#                       dp[i-2] + nums[i])     # 偷 i</span>
+<span class="t-com"># 解碼：dp[i] = (一位數合法 ? dp[i-1] : 0) + (兩位數合法 ? dp[i-2] : 0)</span></code></pre></div>
+<ul><li>只用到前兩格 → 用兩個變數取代陣列，空間 O(1)。</li><li>環狀（頭尾相鄰）：拆成「不含頭」和「不含尾」兩次線性 DP 取較大。</li><li>例題：<a href="../70.%20Climbing%20Stairs.cpp" class="ex">70. Climbing Stairs</a>、<a href="../198.%20House%20Robber.cpp" class="ex">198. House Robber</a>、<a href="../213.%20House%20Robber%20II.cpp" class="ex">213. House Robber II</a>、<a href="../91.%20Decode%20Ways.cpp" class="ex">91. Decode Ways</a></li></ul>
+</div></details>
+<details class="card" open id="b-枚舉前一個位置型"><summary><h4>B. 枚舉前一個位置型</h4></summary><div class="card-body">
+<p><code>dp[i]</code> 要看「前面任何一個 j」能不能接過來。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code><span class="t-kw">for</span> i <span class="t-kw">in</span> <span class="t-fn">range</span>(n):
+    <span class="t-kw">for</span> j <span class="t-kw">in</span> <span class="t-fn">range</span>(i):
+        <span class="t-kw">if</span> j 可以接到 i:
+            dp[i] = <span class="t-fn">best</span>(dp[i], dp[j] + 代價)
+
+<span class="t-com"># LIS：dp[i] = 以 nums[i] 結尾的最長遞增子序列</span>
+<span class="t-com">#      if nums[j] &lt; nums[i]: dp[i] = max(dp[i], dp[j] + 1)；答案 = max(dp)</span>
+<span class="t-com"># Word Break：dp[i] = s[:i] 能否被切開</span>
+<span class="t-com">#      dp[i] = any(dp[j] and s[j:i] in words)</span>
+<span class="t-com"># Perfect Squares：j 改成枚舉平方數 → dp[i] = min(dp[i - k*k] + 1)</span></code></pre></div>
+<ul><li>LIS 可以優化成 O(n log n)：<code>tails[k]</code> = 長度 k+1 的遞增子序列最小結尾，每個數用 <code>bisect_left</code> 取代或接上。</li><li>例題：<a href="../300.%20Longest%20Increasing%20Subsequence.cpp" class="ex">300. Longest Increasing Subsequence</a>、<a href="../139.%20Word%20Break.cpp" class="ex">139. Word Break</a>、<a href="../279.%20Perfect%20Squares.cpp" class="ex">279. Perfect Squares</a>、<a href="../646.%20Maximum%20Length%20of%20Pair%20Chain.cpp" class="ex">646. Maximum Length of Pair Chain</a></li></ul>
+</div></details>
+<details class="card" open id="c-以-i-結尾型-連續子陣列"><summary><h4>C. 以 i 結尾型（連續子陣列）</h4></summary><div class="card-body">
+<p>題目要「連續」時，定義成「<strong>必須以 i 結尾</strong>」，答案取全部 i 的最佳值。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code><span class="t-com"># 最大子陣列和（Kadane）</span>
+cur = best = nums[<span class="t-num">0</span>]
+<span class="t-kw">for</span> x <span class="t-kw">in</span> nums[<span class="t-num">1</span>:]:
+    cur = <span class="t-fn">max</span>(x, cur + x)        <span class="t-com"># 接在前面 or 從自己重新開始</span>
+    best = <span class="t-fn">max</span>(best, cur)
+
+<span class="t-com"># 最大子陣列乘積：負數會讓最大變最小，所以最大、最小都要記</span>
+mx = mn = best = nums[<span class="t-num">0</span>]
+<span class="t-kw">for</span> x <span class="t-kw">in</span> nums[<span class="t-num">1</span>:]:
+    mx, mn = <span class="t-fn">max</span>(x, mx * x, mn * x), <span class="t-fn">min</span>(x, mx * x, mn * x)
+    best = <span class="t-fn">max</span>(best, mx)</code></pre></div>
+<ul><li>例題：<a href="../53.%20Maximum%20Subarray.cpp" class="ex">53. Maximum Subarray</a>、<a href="../152.%20Maximum%20Product%20Subarray.py" class="ex">152. Maximum Product Subarray</a>、<a href="../413.%20Arithmetic%20Slices.cpp" class="ex">413. Arithmetic Slices</a></li></ul>
+</div></details>
+<h3 id="2-網格-dp">2. 網格 DP</h3>
+<p>只能往右或往下走，所以 <code>(i, j)</code> 只會從上面或左邊來。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code>dp[<span class="t-num">0</span>][<span class="t-num">0</span>] = grid[<span class="t-num">0</span>][<span class="t-num">0</span>]
+第一列、第一行只有一個方向可以來，先填好
+<span class="t-kw">for</span> i <span class="t-kw">in</span> <span class="t-fn">range</span>(<span class="t-num">1</span>, m):
+    <span class="t-kw">for</span> j <span class="t-kw">in</span> <span class="t-fn">range</span>(<span class="t-num">1</span>, n):
+        dp[i][j] = dp[i-<span class="t-num">1</span>][j] + dp[i][j-<span class="t-num">1</span>]                        <span class="t-com"># 路徑數</span>
+        <span class="t-com"># 或 dp[i][j] = min(dp[i-1][j], dp[i][j-1]) + grid[i][j]  # 最小路徑和</span></code></pre></div>
+<ul><li>空間壓縮：只保留一列 <code>dp[j]</code>，<code>dp[j] = dp[j] (上) + dp[j-1] (左)</code>。</li><li>例題：<a href="../62.%20Unique%20Paths.cpp" class="ex">62. Unique Paths</a>、<a href="../64.%20Minimum%20Path%20Sum.cpp" class="ex">64. Minimum Path Sum</a></li></ul>
+<h3 id="3-雙序列-dp">3. 雙序列 DP</h3>
+<p>兩個字串互相比較，<code>dp[i][j]</code> 看兩邊的最後一個字元 <code>s[i-1]</code>、<code>t[j-1]</code>。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code>dp = [[<span class="t-num">0</span>] * (n + <span class="t-num">1</span>) <span class="t-kw">for</span> _ <span class="t-kw">in</span> <span class="t-fn">range</span>(m + <span class="t-num">1</span>)]   <span class="t-com"># 多一格代表空字串</span>
+初始化 dp[<span class="t-num">0</span>][j]、dp[i][<span class="t-num">0</span>]                    <span class="t-com"># 其中一邊是空字串時的答案</span>
+<span class="t-kw">for</span> i <span class="t-kw">in</span> <span class="t-fn">range</span>(<span class="t-num">1</span>, m + <span class="t-num">1</span>):
+    <span class="t-kw">for</span> j <span class="t-kw">in</span> <span class="t-fn">range</span>(<span class="t-num">1</span>, n + <span class="t-num">1</span>):
+        <span class="t-kw">if</span> s[i-<span class="t-num">1</span>] == t[j-<span class="t-num">1</span>]:
+            dp[i][j] = dp[i-<span class="t-num">1</span>][j-<span class="t-num">1</span>] + ...    <span class="t-com"># 最後一個字元配對成功</span>
+        <span class="t-kw">else</span>:
+            dp[i][j] = 從 dp[i-<span class="t-num">1</span>][j]（丟掉 s 的）、dp[i][j-<span class="t-num">1</span>]（丟掉 t 的）、
+                          dp[i-<span class="t-num">1</span>][j-<span class="t-num">1</span>]（兩個都處理掉）挑一個</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>題目</th><th>相等時</th><th>不相等時</th><th>初始值</th></tr></thead><tbody><tr><td>LCS 最長公共子序列</td><td><code>dp[i-1][j-1] + 1</code></td><td><code>max(dp[i-1][j], dp[i][j-1])</code></td><td>全 0</td></tr><tr><td>編輯距離</td><td><code>dp[i-1][j-1]</code></td><td><code>1 + min(刪 dp[i-1][j], 插 dp[i][j-1], 換 dp[i-1][j-1])</code></td><td><code>dp[i][0] = i</code>, <code>dp[0][j] = j</code></td></tr><tr><td>兩字串刪除成相同</td><td><code>dp[i-1][j-1]</code></td><td><code>1 + min(dp[i-1][j], dp[i][j-1])</code></td><td>同編輯距離</td></tr></tbody></table></div>
+<ul><li>正規表達式 / 萬用字元匹配也是這個框架，只是 <code>*</code> 要多考慮「匹配 0 次」和「匹配多次」。</li><li>例題：<a href="../1143.%20Longest%20Common%20Subsequence.cpp" class="ex">1143. Longest Common Subsequence</a>、<a href="../72.%20Edit%20Distance.cpp" class="ex">72. Edit Distance</a>、<a href="../583.%20Delete%20Operation%20for%20Two%20Strings.cpp" class="ex">583. Delete Operation for Two Strings</a>、<a href="../10.%20Regular%20Expression%20Matching.cpp" class="ex">10. Regular Expression Matching</a></li></ul>
+<h3 id="4-背包-dp">4. 背包 DP</h3>
+<p>從物品中挑一些，讓總和「剛好 / 不超過」目標。<strong>dp 的索引是容量（目標值），不是物品</strong>。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code><span class="t-com"># 0/1 背包：每個物品最多用一次 → 容量倒序（避免同一個物品被用兩次）</span>
+<span class="t-kw">for</span> w <span class="t-kw">in</span> items:
+    <span class="t-kw">for</span> c <span class="t-kw">in</span> <span class="t-fn">range</span>(target, w - <span class="t-num">1</span>, -<span class="t-num">1</span>):
+        dp[c] = 合併(dp[c], dp[c - w])
+
+<span class="t-com"># 完全背包：每個物品可以用無限次 → 容量正序（允許重複使用）</span>
+<span class="t-kw">for</span> w <span class="t-kw">in</span> items:
+    <span class="t-kw">for</span> c <span class="t-kw">in</span> <span class="t-fn">range</span>(w, target + <span class="t-num">1</span>):
+        dp[c] = 合併(dp[c], dp[c - w])
+
+<span class="t-com"># 求排列數（順序不同算不同種）→ 外圈容量、內圈物品</span>
+<span class="t-kw">for</span> c <span class="t-kw">in</span> <span class="t-fn">range</span>(<span class="t-num">1</span>, target + <span class="t-num">1</span>):
+    <span class="t-kw">for</span> w <span class="t-kw">in</span> items:
+        <span class="t-kw">if</span> c &gt;= w: dp[c] += dp[c - w]</code></pre></div>
+<p>依「題目問什麼」決定初始值和合併方式：</p>
+<div class="table-wrap"><table><thead><tr><th>問題</th><th>初始值</th><th>合併</th></tr></thead><tbody><tr><td>能不能湊到</td><td><code>dp[0] = True</code>，其餘 <code>False</code></td><td><code>dp[c] or dp[c-w]</code></td></tr><tr><td>有幾種方法</td><td><code>dp[0] = 1</code>，其餘 <code>0</code></td><td><code>dp[c] + dp[c-w]</code></td></tr><tr><td>最少用幾個</td><td><code>dp[0] = 0</code>，其餘 <code>inf</code></td><td><code>min(dp[c], dp[c-w] + 1)</code></td></tr><tr><td>最大價值</td><td>全 <code>0</code></td><td><code>max(dp[c], dp[c-w] + value)</code></td></tr></tbody></table></div>
+<ul><li>很多題要先<strong>轉換</strong>成背包：切成兩個等和子集 → 湊出 <code>sum/2</code>；加正負號湊 target → 湊出 <code>(sum + target) / 2</code>。</li><li>容量有兩個維度（例如 0 的個數和 1 的個數）→ <code>dp[i][j]</code>，兩個維度都倒序。</li><li>例題：<a href="../416.%20Partition%20Equal%20Subset%20Sum.cpp" class="ex">416. Partition Equal Subset Sum</a>、<a href="../494.%20Target%20Sum.cpp" class="ex">494. Target Sum</a>、<a href="../474.%20Ones%20and%20Zeroes.cpp" class="ex">474. Ones and Zeroes</a>（0/1）；<a href="../322.%20Coin%20Change.cpp" class="ex">322. Coin Change</a>、<a href="../518.%20Coin%20Change%202.cpp" class="ex">518. Coin Change 2</a>（完全）；<a href="../377.%20Combination%20Sum%20IV.cpp" class="ex">377. Combination Sum IV</a>（排列數）</li></ul>
+<h3 id="5-狀態機-dp">5. 狀態機 DP</h3>
+<p>每天處於幾種狀態之一，先畫出狀態轉換圖，每個狀態一個變數。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code>         買入 (-price)
+  不持有 ──────────────→ 持有
+    ↑  ←──────────────    │
+    │     賣出 (+price)    │
+    └── 什麼都不做 ──┘ └── 什麼都不做</code></pre></div>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code><span class="t-com"># 不限次數買賣</span>
+hold, free = -inf, <span class="t-num">0</span>
+<span class="t-kw">for</span> p <span class="t-kw">in</span> prices:
+    hold, free = (<span class="t-fn">max</span>(hold, free - p),   <span class="t-com"># 繼續持有 / 今天買</span>
+                  <span class="t-fn">max</span>(free, hold + p))   <span class="t-com"># 繼續空手 / 今天賣</span>
+<span class="t-kw">return</span> free
+
+<span class="t-com"># 含冷凍期：多一個 cooldown 狀態（賣出隔天不能買）</span>
+hold, sold, rest = -inf, -inf, <span class="t-num">0</span>
+<span class="t-kw">for</span> p <span class="t-kw">in</span> prices:
+    hold, sold, rest = <span class="t-fn">max</span>(hold, rest - p), hold + p, <span class="t-fn">max</span>(rest, sold)
+<span class="t-kw">return</span> <span class="t-fn">max</span>(sold, rest)
+
+<span class="t-com"># 最多 K 次交易：buy[k]、sell[k] 各一組</span>
+<span class="t-kw">for</span> p <span class="t-kw">in</span> prices:
+    <span class="t-kw">for</span> k <span class="t-kw">in</span> <span class="t-fn">range</span>(<span class="t-num">1</span>, K + <span class="t-num">1</span>):
+        buy[k]  = <span class="t-fn">max</span>(buy[k],  sell[k-<span class="t-num">1</span>] - p)
+        sell[k] = <span class="t-fn">max</span>(sell[k], buy[k] + p)</code></pre></div>
+<ul><li>手續費：賣出時 <code>hold + p - fee</code>。</li><li>同一天的新舊值會互相影響時，用 tuple 一次賦值或先存 <code>prev_*</code>。</li><li>例題：<a href="../121.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock.cpp" class="ex">121. Best Time to Buy and Sell Stock</a>、<a href="../122.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20II.cpp" class="ex">122. Best Time to Buy and Sell Stock II</a>、<a href="../123.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20III.cpp" class="ex">123. Best Time to Buy and Sell Stock III</a>、<a href="../188.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20IV.cpp" class="ex">188. Best Time to Buy and Sell Stock IV</a>、<a href="../309.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Cooldown.cpp" class="ex">309. Best Time to Buy and Sell Stock with Cooldown</a>、<a href="../714.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Transaction%20Fee.cpp" class="ex">714. Best Time to Buy and Sell Stock with Transaction Fee</a></li></ul>
+<h3 id="6-區間-dp">6. 區間 DP</h3>
+<p>答案取決於區間 <code>[i, j]</code> 怎麼切。<strong>大區間依賴小區間</strong>，所以從短的區間算到長的。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code><span class="t-com"># 枚舉切點型（戳氣球、合併石頭、加括號）</span>
+<span class="t-kw">for</span> length <span class="t-kw">in</span> <span class="t-fn">range</span>(<span class="t-num">2</span>, n + <span class="t-num">1</span>):
+    <span class="t-kw">for</span> i <span class="t-kw">in</span> <span class="t-fn">range</span>(n - length + <span class="t-num">1</span>):
+        j = i + length - <span class="t-num">1</span>
+        <span class="t-kw">for</span> k <span class="t-kw">in</span> <span class="t-fn">range</span>(i, j):
+            dp[i][j] = <span class="t-fn">best</span>(dp[i][j], dp[i][k] + dp[k+<span class="t-num">1</span>][j] + <span class="t-fn">cost</span>(i, k, j))
+
+<span class="t-com"># 兩端收縮型（回文）：i 由大到小、j 由小到大，保證 dp[i+1][j-1] 先算好</span>
+<span class="t-kw">for</span> i <span class="t-kw">in</span> <span class="t-fn">range</span>(n - <span class="t-num">1</span>, -<span class="t-num">1</span>, -<span class="t-num">1</span>):
+    dp[i][i] = <span class="t-num">1</span>
+    <span class="t-kw">for</span> j <span class="t-kw">in</span> <span class="t-fn">range</span>(i + <span class="t-num">1</span>, n):
+        <span class="t-kw">if</span> s[i] == s[j]: dp[i][j] = dp[i+<span class="t-num">1</span>][j-<span class="t-num">1</span>] + <span class="t-num">2</span>                <span class="t-com"># 最長回文子序列</span>
+        <span class="t-kw">else</span>:            dp[i][j] = <span class="t-fn">max</span>(dp[i+<span class="t-num">1</span>][j], dp[i][j-<span class="t-num">1</span>])</code></pre></div>
+<ul><li>回文子字串（連續）：<code>isPal[i][j] = s[i] == s[j] and (j - i &lt; 2 or isPal[i+1][j-1])</code>。</li><li>博弈題（兩端取數）也是兩端收縮型。</li><li>例題：<a href="../241.%20Different%20Ways%20to%20Add%20Parentheses.cpp" class="ex">241. Different Ways to Add Parentheses</a>、<a href="../647.%20Palindromic%20Substrings.cpp" class="ex">647. Palindromic Substrings</a>、<a href="../5.%20Longest%20Palindromic%20Substring.py" class="ex">5. Longest Palindromic Substring</a></li></ul>
+<h3 id="7-樹形-dp">7. 樹形 DP</h3>
+<p>在樹上做 DP，每個節點回傳「多個狀態」，父節點用子節點的狀態算自己的。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code><span class="t-kw">def</span> <span class="t-fn">dfs</span>(node):
+    <span class="t-kw">if</span> <span class="t-kw">not</span> node: <span class="t-kw">return</span> (<span class="t-num">0</span>, <span class="t-num">0</span>)
+    L = <span class="t-fn">dfs</span>(node.left)
+    R = <span class="t-fn">dfs</span>(node.right)
+    rob     = node.val + L[<span class="t-num">1</span>] + R[<span class="t-num">1</span>]       <span class="t-com"># 偷 node → 子節點都不能偷</span>
+    not_rob = <span class="t-fn">max</span>(L) + <span class="t-fn">max</span>(R)              <span class="t-com"># 不偷 node → 子節點自由選</span>
+    <span class="t-kw">return</span> (rob, not_rob)
+<span class="t-kw">return</span> <span class="t-fn">max</span>(<span class="t-fn">dfs</span>(root))</code></pre></div>
+<ul><li>「路徑」類（最大路徑和、直徑）：回傳「往下的一條鏈」，在節點上把左右兩條鏈接起來更新全域答案。</li><li>一般的樹（不只二元樹）：用鄰接表，DFS 時傳 <code>parent</code> 避免走回頭。</li><li>例題：<a href="../337.%20House%20Robber%20III.cpp" class="ex">337. House Robber III</a>、<a href="../124.%20Binary%20Tree%20Maximum%20Path%20Sum.cpp" class="ex">124. Binary Tree Maximum Path Sum</a>、<a href="../543.%20Diameter%20of%20Binary%20Tree.cpp" class="ex">543. Diameter of Binary Tree</a>、<a href="../687.%20Longest%20Univalue%20Path.cpp" class="ex">687. Longest Univalue Path</a>、<a href="../2925.%20Maximum%20Score%20After%20Applying%20Operations%20on%20a%20Tree.cpp" class="ex">2925. Maximum Score After Applying Operations on a Tree</a></li></ul>
+<h3 id="8-狀態壓縮-dp">8. 狀態壓縮 DP</h3>
+<p>n ≤ 20 時，用整數 <code>mask</code> 的第 i 位表示「元素 i 用過了沒」。</p>
+<div class="code"><button class="copy" title="複製">複製</button><pre><code><span class="t-com"># dp[mask][i] = 已拜訪集合 mask、目前停在 i 的最小成本（TSP 型）</span>
+dp = [[inf] * n <span class="t-kw">for</span> _ <span class="t-kw">in</span> <span class="t-fn">range</span>(<span class="t-num">1</span> &lt;&lt; n)]
+<span class="t-kw">for</span> s <span class="t-kw">in</span> 起點: dp[<span class="t-num">1</span> &lt;&lt; s][s] = <span class="t-num">0</span>
+<span class="t-kw">for</span> mask <span class="t-kw">in</span> <span class="t-fn">range</span>(<span class="t-num">1</span> &lt;&lt; n):
+    <span class="t-kw">for</span> i <span class="t-kw">in</span> <span class="t-fn">range</span>(n):
+        <span class="t-kw">if</span> dp[mask][i] == inf <span class="t-kw">or</span> <span class="t-kw">not</span> (mask &gt;&gt; i) &amp; <span class="t-num">1</span>: <span class="t-kw">continue</span>
+        <span class="t-kw">for</span> j <span class="t-kw">in</span> <span class="t-fn">range</span>(n):
+            <span class="t-kw">if</span> (mask &gt;&gt; j) &amp; <span class="t-num">1</span>: <span class="t-kw">continue</span>            <span class="t-com"># j 已拜訪</span>
+            nmask = mask | (<span class="t-num">1</span> &lt;&lt; j)
+            dp[nmask][j] = <span class="t-fn">min</span>(dp[nmask][j], dp[mask][i] + cost[i][j])
+答案 = <span class="t-fn">min</span>(dp[(<span class="t-num">1</span> &lt;&lt; n) - <span class="t-num">1</span>][i] <span class="t-kw">for</span> i <span class="t-kw">in</span> <span class="t-fn">range</span>(n))</code></pre></div>
+<ul><li>邊權都相同時，也可以把 <code>(node, mask)</code> 當成 BFS 的狀態，第一次走到 <code>mask == 全滿</code> 就是答案。</li><li>例題：<a href="../847.%20Shortest%20Path%20Visiting%20All%20Nodes.cpp" class="ex">847. Shortest Path Visiting All Nodes</a></li></ul>
+<h3 id="dp-常見陷阱">DP 常見陷阱</h3>
+<ul><li><strong>狀態定義不清</strong>：「前 i 個」和「以 i 結尾」的轉移與答案位置完全不同，寫之前先講清楚。</li><li><strong>索引偏移</strong>：dp 多開一格（<code>n + 1</code>）代表空字串 / 空集合時，取字元要用 <code>s[i-1]</code>。</li><li><strong>背包迴圈方向</strong>：0/1 倒序、完全正序；組合數物品在外圈、排列數容量在外圈。</li><li><strong>初始值</strong>：求最小值初始化 <code>inf</code>、求方法數 <code>dp[0] = 1</code>、不可能的狀態不能是 0。</li><li><strong>空間壓縮後的覆蓋</strong>：同一輪需要舊值時，先用暫存變數存起來。</li></ul>
+<hr>
+<h2 id="從資料範圍反推解法">從資料範圍反推解法</h2>
+<p>題目給的 n 上限通常暗示了預期的複雜度（以每秒約 10⁸ 次運算估算）：</p>
+<div class="table-wrap"><table><thead><tr><th>n 的範圍</th><th>可接受的複雜度</th><th>常見解法</th></tr></thead><tbody><tr><td>n ≤ 10</td><td>O(n!)</td><td>全排列、暴力回溯</td></tr><tr><td>n ≤ 20</td><td>O(2ⁿ · n)</td><td>回溯枚舉子集、狀態壓縮 DP</td></tr><tr><td>n ≤ 500</td><td>O(n³)</td><td>區間 DP、Floyd-Warshall</td></tr><tr><td>n ≤ 5000</td><td>O(n²)</td><td>線性 DP 枚舉 j、雙序列 DP</td></tr><tr><td>n ≤ 10⁵ ~ 10⁶</td><td>O(n log n) / O(n)</td><td>排序、Heap、二分搜尋、雙指標、滑動視窗、單調堆疊、前綴和、Hash</td></tr><tr><td>n ≤ 10⁹ 以上</td><td>O(log n) / O(1)</td><td>二分搜尋答案、數學公式、位元運算</td></tr></tbody></table></div>
+</div></main>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+// 主題
+const root = document.documentElement;
+const saved = localStorage.getItem("notes-theme");
+const prefersDark = matchMedia("(prefers-color-scheme: dark)").matches;
+function setTheme(t) { root.dataset.theme = t; $("#theme").textContent = t === "dark" ? "淺色" : "深色"; localStorage.setItem("notes-theme", t); }
+setTheme(saved || (prefersDark ? "dark" : "light"));
+$("#theme").onclick = () => setTheme(root.dataset.theme === "dark" ? "light" : "dark");
+// 展開 / 收合
+$("#expand").onclick = () => $$("details.card").forEach(d => d.open = true);
+$("#collapse").onclick = () => $$("details.card").forEach(d => d.open = false);
+// 點目錄時，若目標是收合的卡片就打開
+$$(".toc a").forEach(a => a.addEventListener("click", () => {
+  const el = document.getElementById(a.dataset.id);
+  if (el && el.tagName === "DETAILS") el.open = true;
+  $("#side").classList.remove("open");
+}));
+// 搜尋目錄
+$("#q").addEventListener("input", e => {
+  const q = e.target.value.trim().toLowerCase();
+  $$(".toc li").forEach(li => li.classList.toggle("hide", q && !li.textContent.toLowerCase().includes(q)));
+});
+// 複製程式碼
+$$(".copy").forEach(b => b.onclick = () => {
+  navigator.clipboard.writeText(b.nextElementSibling.innerText);
+  b.textContent = "已複製"; setTimeout(() => b.textContent = "複製", 1200);
+});
+// 目前閱讀位置
+const links = Object.fromEntries($$(".toc a").map(a => [a.dataset.id, a]));
+const targets = $$("h2[id], h3[id], details.card[id]");
+function spy() {
+  let cur = null;
+  for (const t of targets) { if (t.getBoundingClientRect().top < 120) cur = t; else break; }
+  $$(".toc a.active").forEach(a => a.classList.remove("active"));
+  if (cur && links[cur.id]) {
+    const a = links[cur.id]; a.classList.add("active");
+    const r = a.getBoundingClientRect(), s = $("#side");
+    if (r.top < 80 || r.bottom > innerHeight - 20) a.scrollIntoView({ block: "center" });
+  }
+}
+addEventListener("scroll", () => requestAnimationFrame(spy), { passive: true }); spy();
+// 手機版目錄
+$("#menu").onclick = () => $("#side").classList.toggle("open");
+</script>
+</body>
+</html>
