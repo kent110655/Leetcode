@@ -108,6 +108,10 @@
 
 #### 陣列與雜湊表 (Array & Hashing)
 
+> **這類題在問什麼**：在一堆資料裡「找配對、數次數、分組、去重」，暴力要兩層迴圈。
+>
+> **舉例**：`nums = [2,7,11,15]`, `target = 9`，哪兩個數加起來是 9？→ 2 和 7，回傳索引 `[0,1]`。（[1. Two Sum](../1.%20Two%20Sum.cpp)）
+
 核心：用空間換時間，把「找」從 O(n) 變 O(1)。
 
 ```python
@@ -123,6 +127,10 @@ for i, x in enumerate(nums):
 
 #### 字串處理 (String)
 
+> **這類題在問什麼**：對字串逐字元比對、計數或轉換，例如異位詞、回文、字元統計。
+>
+> **舉例**：`"babad"` 裡最長的回文子字串是什麼？→ `"bab"`（或 `"aba"`）。（[5. Longest Palindromic Substring](../5.%20Longest%20Palindromic%20Substring.py)）
+
 核心：一次掃描，搭配計數陣列或雙指標。
 
 ```python
@@ -136,6 +144,10 @@ return all(v == 0 for v in cnt)   # 例：判斷是否為 anagram
 - 例題：[242. Valid Anagram](../242.%20Valid%20Anagram.cpp)、[5. Longest Palindromic Substring](../5.%20Longest%20Palindromic%20Substring.py)、[647. Palindromic Substrings](../647.%20Palindromic%20Substrings.cpp)
 
 #### 原地雜湊 / Cyclic Sort
+
+> **這類題在問什麼**：陣列的數字剛好落在 1~n（或 0~n），要找「缺了哪個、重複了哪個」，而且限制 O(1) 額外空間。
+>
+> **舉例**：`[1,3,4,2,2]` 有 n+1 個數、值都在 1~4，哪個重複？→ 2。（[287. Find the Duplicate Number](../287.%20Find%20the%20Duplicate%20Number.cpp)）
 
 核心：值域是 1~n，就把「值 x」放回「索引 x-1」。
 
@@ -156,6 +168,10 @@ for i in range(n):
 - 例題：[268. Missing Number](../268.%20Missing%20Number.cpp)、[287. Find the Duplicate Number](../287.%20Find%20the%20Duplicate%20Number.cpp)、[645. Set Mismatch](../645.%20Set%20Mismatch.cpp)
 
 #### 字串匹配 (KMP / Rabin-Karp)
+
+> **這類題在問什麼**：在長字串 text 裡找短字串 pattern 出現的位置，或判斷字串是不是由某個片段重複組成。
+>
+> **舉例**：`text = "sadbutsad"`, `pattern = "sad"`，第一次出現在哪？→ 索引 0。（經典題：28. Find the Index of the First Occurrence in a String）
 
 核心：失配時不從頭比，跳到「已匹配部分的最長相同前後綴」。
 
@@ -182,6 +198,10 @@ for i in range(n):                # 在 text 中找 pattern
 
 #### 雙指標 (Two Pointers)
 
+> **這類題在問什麼**：在（排序過的）陣列裡找一對或一組數字滿足條件，或原地搬移、刪除元素。
+>
+> **舉例**：柱子高度 `[1,8,6,2,5,4,8,3,7]`，挑兩根當容器的兩壁，最多裝多少水？→ 49（第 2 根和第 9 根）。（[11. Container With Most Water](../11.%20Container%20With%20Most%20Water.cpp)）
+
 核心：利用有序性，每次移動一個指標都能排除一批不可能的答案。
 
 ```python
@@ -205,6 +225,10 @@ for fast in range(n):
 
 #### 快慢指標 (Fast & Slow Pointers)
 
+> **這類題在問什麼**：鏈結串列（或「值就是下一個位置」的陣列）裡判斷有沒有環、找環的入口、找中點或倒數第 k 個。
+>
+> **舉例**：串列 `3 → 2 → 0 → -4`，而 -4 又指回 2，有沒有環？→ 有，入口是 2。（[141. Linked List Cycle](../141.%20Linked%20List%20Cycle.cpp)）
+
 核心：快的一次兩步、慢的一次一步，有環就一定會相遇。
 
 ```python
@@ -223,6 +247,10 @@ while fast and fast.next:
 - 例題：[141. Linked List Cycle](../141.%20Linked%20List%20Cycle.cpp)、[287. Find the Duplicate Number](../287.%20Find%20the%20Duplicate%20Number.cpp)、[19. Remove Nth Node From End of List](../19.%20Remove%20Nth%20Node%20From%20End%20of%20List.cpp)、[143. Reorder List](../143.%20Reorder%20List.py)
 
 #### 滑動視窗 (Sliding Window)
+
+> **這類題在問什麼**：在陣列或字串裡找一段「連續」的區間，要它最長、最短，或數有幾段符合條件。
+>
+> **舉例**：`"abcabcbb"` 裡最長、沒有重複字元的子字串多長？→ `"abc"`，答案 3。（[3. Longest Substring Without Repeating Characters](../3.%20Longest%20Substring%20Without%20Repeating%20Characters.py)）
 
 核心：右邊一直擴張，不合法就收縮左邊，每個元素最多進出一次。
 
@@ -244,6 +272,10 @@ for right in range(n):
 
 #### 前綴和 (Prefix Sum)
 
+> **這類題在問什麼**：反覆問「某一段的總和是多少」，或要數「總和剛好等於 k 的連續子陣列」有幾個。
+>
+> **舉例**：`nums = [1,1,1]`, `k = 2`，和為 2 的連續子陣列有幾個？→ `[1,1]` 出現兩次，答案 2。（[560. Subarray Sum Equals K](../560.%20Subarray%20Sum%20Equals%20K.py)）
+
 核心：區間和 = 兩個前綴和相減，找「和為 k」就變成找「前面有沒有 pre - k」。
 
 ```python
@@ -259,6 +291,10 @@ for x in nums:
 - 例題：[560. Subarray Sum Equals K](../560.%20Subarray%20Sum%20Equals%20K.py)、[525. Contiguous Array](../525.%20Contiguous%20Array.cpp)、[238. Product of Array Except Self](../238.%20Product%20of%20Array%20Except%20Self.cpp)
 
 #### 區間問題 (Intervals)
+
+> **這類題在問什麼**：輸入是一堆 `[start, end]`，要合併重疊的、插入新的，或最少刪掉幾個讓它們不重疊。
+>
+> **舉例**：`[[1,3],[2,6],[8,10]]` 合併重疊區間 → `[[1,6],[8,10]]`。（[56. Merge Intervals](../56.%20Merge%20Intervals.py)）
 
 核心：先排序，再和「目前最後一個區間」比較。
 
@@ -276,6 +312,10 @@ for s, e in intervals[1:]:
 - 例題：[56. Merge Intervals](../56.%20Merge%20Intervals.py)、[57. Insert Interval](../57.%20Insert%20Interval.py)、[435. Non-overlapping Intervals](../435.%20Non-overlapping%20Intervals.cpp)、[452. Minimum Number of Arrows to Burst Balloons](../452.%20Minimum%20Number%20of%20Arrows%20to%20Burst%20Balloons.cpp)
 
 #### 掃描線 / 差分陣列 (Sweep Line)
+
+> **這類題在問什麼**：很多區間同時存在，問「同一時間最多有幾個重疊」，或要對很多段區間做加減。
+>
+> **舉例**：會議時間 `[[0,30],[5,10],[15,20]]`，最少要幾間會議室？→ 0~30 和 5~10 同時進行，答案 2。（經典題：253. Meeting Rooms II）
 
 核心：區間拆成「開始 +1、結束 -1」兩個事件，依時間掃過去累加。
 
@@ -298,6 +338,10 @@ diff[l] += v; diff[r + 1] -= v
 
 #### 堆疊 (Stack)
 
+> **這類題在問什麼**：東西有「開始、結束」的成對關係（括號、標籤、路徑），最近開始的要最先結束。
+>
+> **舉例**：`"([)]"` 括號是否合法？→ 不合法，`(` 還沒關就先遇到 `]`。（[20. Valid Parentheses](../20.%20Valid%20Parentheses.cpp)）
+
 核心：遇到「開始」就 push，遇到「結束」就 pop 出最近一個來配對。
 
 ```python
@@ -315,6 +359,10 @@ return not stack
 - 例題：[20. Valid Parentheses](../20.%20Valid%20Parentheses.cpp)、[150. Evaluate Reverse Polish Notation](../150.%20Evaluate%20Reverse%20Polish%20Notation.py)、[71. Simplify Path](../71.%20Simplify%20Path.cpp)
 
 #### 單調堆疊 / 單調佇列 (Monotonic Stack / Queue)
+
+> **這類題在問什麼**：對每個元素問「右邊（或左邊）第一個比我大 / 小的是誰」，或求滑動視窗內的最大值。
+>
+> **舉例**：氣溫 `[73,74,75,71,69,72,76,73]`，每天要等幾天才會變暖？→ `[1,1,4,2,1,1,0,0]`。（[739. Daily Temperatures](../739.%20Daily%20Temperatures.cpp)）
 
 核心：新元素進來時，把「再也不可能成為答案」的元素從尾端踢掉。
 
@@ -341,6 +389,10 @@ for i in range(n):
 
 #### 堆積 / 優先佇列 (Heap / Priority Queue)
 
+> **這類題在問什麼**：要一直拿「目前最大 / 最小」的元素，或求第 K 大、前 K 個、資料流的中位數。
+>
+> **舉例**：`[3,2,1,5,6,4]` 裡第 2 大的數是多少？→ 5。（[215. Kth Largest Element in an Array ver2](../215.%20Kth%20Largest%20Element%20in%20an%20Array%20ver2.cpp)）
+
 核心：要「第 K 大」就維持一個大小 K 的**小**頂堆，堆頂就是答案。
 
 ```python
@@ -360,6 +412,10 @@ return heap[0]                        # 第 k 大
 ### 二分搜尋與排序
 
 #### 二分搜尋 (Binary Search)
+
+> **這類題在問什麼**：在有序的資料裡找某個值或邊界；或答案落在一個範圍內，而且「x 可以的話比 x 大也都可以」。
+>
+> **舉例**：香蕉堆 `[3,6,7,11]`，8 小時內要吃完，每小時最少要吃幾根？→ 4。（[875. Koko Eating Bananas](../875.%20Koko%20Eating%20Bananas.py)）
 
 核心：答案有單調性（左邊全不行、右邊全行），二分找「第一個行的位置」。
 
@@ -381,6 +437,10 @@ return lo              # 第一個 ok 的值
 
 #### 排序 / Quick Select / Bucket Sort
 
+> **這類題在問什麼**：要排序、找第 K 大，或「前 K 個最常出現的」，但希望比完整排序更快。
+>
+> **舉例**：`[1,1,1,2,2,3]`，出現最多次的前 2 個數字？→ `[1,2]`。（[347. Top K Frequent Elements](../347.%20Top%20K%20Frequent%20Elements.cpp)）
+
 核心：Quick Select 只往「第 K 個所在的那一邊」遞迴，平均 O(n)。
 
 ```python
@@ -401,6 +461,10 @@ for x, f in Counter(nums).items(): buckets[f].append(x)
 
 #### 有序集合 (Ordered Set / TreeMap)
 
+> **這類題在問什麼**：資料一邊插入、一邊要查「比 x 小的最大值 / 比 x 大的最小值」，或維護一堆不重疊的區間。
+>
+> **舉例**：`[1,5,9,1,5,9]`, `indexDiff = 2`, `valueDiff = 3`，有沒有兩個數索引差 ≤ 2、值差 ≤ 3？→ 沒有，回傳 false。（[220.Contains-Duplicate-III](../220.Contains-Duplicate-III.cpp)）
+
 核心：邊插入邊維持排序，O(log n) 查前驅 / 後繼。
 
 ```python
@@ -419,6 +483,10 @@ for x in nums:
 ### 鏈結串列與設計
 
 #### 鏈結串列 (Linked List)
+
+> **這類題在問什麼**：直接操作節點和 next 指標：反轉、合併、刪除、重新排列。
+>
+> **舉例**：`1 → 2 → 3 → 4 → 5` 反轉 → `5 → 4 → 3 → 2 → 1`。（[206. Reverse Linked List](../206.%20Reverse%20Linked%20List.cpp)）
 
 核心：dummy head 處理頭節點變動；改指標前先存好 `next`。
 
@@ -443,6 +511,10 @@ return dummy.next
 
 #### 資料結構設計 (Design)
 
+> **這類題在問什麼**：實作一個 class，要求幾個操作各自達到指定的時間複雜度（通常是 O(1)）。
+>
+> **舉例**：容量 2 的快取，依序 put(1)、put(2)、get(1)、put(3)，誰會被踢掉？→ 2，因為 1 剛被用過。（[146. LRU Cache](../146.%20LRU%20Cache.py)）
+
 核心：先列出每個操作要求的複雜度，再挑能同時滿足的組合。
 
 ```
@@ -460,6 +532,10 @@ O(1) 取最小值                      → Stack 每格多存「目前最小」
 ### 樹
 
 #### 二元樹遍歷 (Tree DFS / BFS)
+
+> **這類題在問什麼**：在二元樹上算深度、路徑、翻轉，或一層一層處理節點。
+>
+> **舉例**：樹 `[3,9,20,null,null,15,7]` 的最大深度？→ 3（3 → 20 → 15）。（[104. Maximum Depth of Binary Tree](../104.%20Maximum%20Depth%20of%20Binary%20Tree.cpp)）
 
 核心：DFS 想「我需要左右子樹回傳什麼」；BFS 用 queue 一次處理一層。
 
@@ -486,6 +562,10 @@ while q:
 
 #### 二元搜尋樹 (BST)
 
+> **這類題在問什麼**：樹滿足「左子樹 < 根 < 右子樹」，要找第 K 小、找共同祖先、驗證或修剪。
+>
+> **舉例**：BST `[3,1,4,null,2]` 裡第 1 小的值？→ 1。（[230. Kth Smallest Element in a BST](../230.%20Kth%20Smallest%20Element%20in%20a%20BST.cpp)）
+
 核心：中序遍歷是遞增序列；比根小往左、比根大往右。
 
 ```python
@@ -507,6 +587,10 @@ while node:
 
 #### 樹形 DP (Tree DP)
 
+> **這類題在問什麼**：答案是樹上的某條路徑或某種選法，每個節點要綜合左右子樹的結果才能決定。
+>
+> **舉例**：樹 `[-10,9,20,null,null,15,7]` 裡和最大的路徑？→ 15 → 20 → 7，答案 42。（[124. Binary Tree Maximum Path Sum](../124.%20Binary%20Tree%20Maximum%20Path%20Sum.cpp)）
+
 核心：每個節點回傳「多個狀態」給父節點，同時用全域變數記錄經過自己的最佳解。
 
 ```python
@@ -524,6 +608,10 @@ def dfs(node):
 - 例題：[124. Binary Tree Maximum Path Sum](../124.%20Binary%20Tree%20Maximum%20Path%20Sum.cpp)、[543. Diameter of Binary Tree](../543.%20Diameter%20of%20Binary%20Tree.cpp)、[337. House Robber III](../337.%20House%20Robber%20III.cpp)
 
 #### 前綴樹 (Trie)
+
+> **這類題在問什麼**：有一大堆單字，要快速查「這個字在不在」或「有沒有字以這個前綴開頭」。
+>
+> **舉例**：插入 `"apple"` 後，search(`"app"`) → false，startsWith(`"app"`) → true。（[208. Implement Trie (Prefix Tree)](../208.%20Implement%20Trie%20%28Prefix%20Tree%29.cpp)）
 
 核心：每個節點是一個字元，從根往下走就是前綴。
 
@@ -552,6 +640,10 @@ def search(word):          # startsWith 就是最後不檢查 is_end
 
 #### 線段樹 / 樹狀陣列 (Segment Tree / BIT)
 
+> **這類題在問什麼**：陣列會被修改，同時又要反覆查詢區間和（或區間最大值），兩種操作都要快。
+>
+> **舉例**：`[1,3,5]`：sumRange(0,2) = 9；update(1, 2) 後 sumRange(0,2) = 8。（[307. Range Sum Query - Mutable](../307.%20Range%20Sum%20Query%20-%20Mutable.cpp)）
+
 核心：把區間拆成 O(log n) 段預先算好的區塊。只需要「單點修改 + 前綴和」時，用 BIT 最短。
 
 ```python
@@ -576,6 +668,10 @@ def query(i):                  # 前綴和 nums[1..i]
 
 #### 圖的遍歷 (Graph / Grid DFS & BFS)
 
+> **這類題在問什麼**：在網格或圖上找連通的區塊：數有幾塊、最大一塊多大、哪些格子連得到邊界。
+>
+> **舉例**：網格裡 `1` 是陸地、`0` 是水，上下左右相連的陸地算一座島，總共有幾座？（[200. Number of Islands](../200.%20Number%20of%20Islands.py)）
+
 核心：走過就標記，每個點只處理一次。
 
 ```python
@@ -596,6 +692,10 @@ for r in range(R):
 - 例題：[200. Number of Islands](../200.%20Number%20of%20Islands.py)、[695. Max Area of Island](../695.%20Max%20Area%20of%20Island.py)、[130. Surrounded Regions](../130.%20Surrounded%20Regions.py)、[417. Pacific Atlantic Water Flow](../417.%20Pacific%20Atlantic%20Water%20Flow.py)、[785. Is Graph Bipartite?](../785.%20Is%20Graph%20Bipartite%3F.cpp)
 
 #### BFS 最短路徑 (無權重)
+
+> **這類題在問什麼**：每走一步的代價都一樣，問從起點（或多個起點）到終點最少要幾步。
+>
+> **舉例**：網格裡爛橘子每分鐘讓上下左右的新鮮橘子變爛，幾分鐘後全部爛掉？（[994. Rotting Oranges](../994.%20Rotting%20Oranges.py)）
 
 核心：BFS 一層一層往外擴，第一次碰到終點時的層數就是最短距離。
 
@@ -619,6 +719,10 @@ return -1
 
 #### 拓撲排序 (Topological Sort)
 
+> **這類題在問什麼**：事情之間有「先做 A 才能做 B」的依賴，問能不能全部完成，或要排出一個合法順序。
+>
+> **舉例**：2 門課，修 1 之前要先修 0，修 0 之前又要先修 1，能修完嗎？→ 不能，互相依賴形成環。（[207. Course Schedule](../207.%20Course%20Schedule.cpp)）
+
 核心：不斷拿掉「沒有前置條件（入度 0）」的點。
 
 ```python
@@ -639,6 +743,10 @@ return order if len(order) == n else []   # 少於 n 個 → 有環
 
 #### 並查集 (Union Find)
 
+> **這類題在問什麼**：東西兩兩相連，問「分成幾群」、「這兩個是不是同一群」，或「加這條邊會不會形成環」。
+>
+> **舉例**：5 座城市，相連的是 `[0,1] [1,2] [3,4]`，直接或間接相連的算同一省，總共有幾省？→ `{0,1,2}` 和 `{3,4}`，答案 2。（[547. Number of Provinces](../547.%20Number%20of%20Provinces.py)）
+
 核心：每個集合選一個代表，`find` 找代表、`union` 把兩個代表接起來。
 
 ```python
@@ -658,6 +766,10 @@ def union(a, b):
 - 例題：[684. Redundant Connection](../684.%20Redundant%20Connection.cpp)
 
 #### 加權最短路徑 (Dijkstra / Bellman-Ford)
+
+> **這類題在問什麼**：邊有不同的權重（時間、價錢），問從起點到各點的最小總成本，有時還限制最多經過幾條邊。
+>
+> **舉例**：訊號從節點 2 發出，每條邊有延遲時間，所有節點都收到訊號最少要多久？（[743. Network Delay Time](../743.%20Network%20Delay%20Time.py)）
 
 核心：Dijkstra 每次從 heap 拿「目前最近」的點，確定它的最短距離；Bellman-Ford 把所有邊鬆弛 K 輪。
 
@@ -686,6 +798,10 @@ for _ in range(K + 1):
 
 #### 最小生成樹 (MST: Prim / Kruskal)
 
+> **這類題在問什麼**：把所有點連通起來，每條連線有成本，問最少的總成本。
+>
+> **舉例**：平面上幾個點，兩點連線的成本是曼哈頓距離，全部連起來最少要多少？（[1584. Min Cost to Connect All Points](../1584.%20Min%20Cost%20to%20Connect%20All%20Points.py)）
+
 核心：Kruskal 從最便宜的邊開始挑，會成環就跳過。
 
 ```python
@@ -704,6 +820,10 @@ for u, v, w in edges:
 - 例題：[1584. Min Cost to Connect All Points](../1584.%20Min%20Cost%20to%20Connect%20All%20Points.py)
 
 #### 進階圖論 (Euler Path / Tarjan)
+
+> **這類題在問什麼**：Euler Path：每條邊剛好走一次的路線（例如用完所有機票）。Tarjan：找出「拿掉就會讓圖斷開」的關鍵邊。
+>
+> **舉例**：機票 `[[MUC,LHR],[JFK,MUC],[SFO,SJC],[LHR,SFO]]`，從 JFK 出發用完所有機票 → JFK → MUC → LHR → SFO → SJC。（經典題：332. Reconstruct Itinerary）
 
 核心：Euler Path 邊走邊刪邊，走到死路才記錄；Tarjan 看子樹能不能繞回祖先。
 
@@ -733,6 +853,10 @@ def dfs(u, parent):
 
 #### 回溯 (Backtracking)
 
+> **這類題在問什麼**：要列出「所有」組合、排列、子集或切法，或在棋盤上試所有走法。
+>
+> **舉例**：`[1,2,3]` 的所有子集 → `[] [1] [2] [3] [1,2] [1,3] [2,3] [1,2,3]`。（[78. Subsets](../78.%20Subsets.py)）
+
 核心：做選擇 → 遞迴 → 撤銷選擇，把所有可能走過一遍。
 
 ```python
@@ -759,6 +883,10 @@ def backtrack(start):
 
 #### 分治 (Divide and Conquer)
 
+> **這類題在問什麼**：問題可以切成互不重疊的子問題（左半、右半、根的兩邊），各自解完再合併。
+>
+> **舉例**：有序陣列 `[-10,-3,0,5,9]` 轉成高度平衡的 BST → 取中間的 0 當根，左右兩半各自遞迴。（[108. Convert Sorted Array to Binary Search Tree](../108.%20Convert%20Sorted%20Array%20to%20Binary%20Search%20Tree.cpp)）
+
 核心：切開 → 各自解 → 合併。
 
 ```python
@@ -776,6 +904,10 @@ def solve(lo, hi):
 ### 貪心、數學與位元
 
 #### 貪心 (Greedy)
+
+> **這類題在問什麼**：每一步都有明確的「當下最好」的選擇，而且不需要回頭修改，例如跳躍、加油站、分割區段。
+>
+> **舉例**：`[2,3,1,1,4]`，每格的數字是最多能往前跳幾步，能從第一格跳到最後一格嗎？→ 可以。（[55. Jump Game](../55.%20Jump%20Game.py)）
 
 核心：每一步選當下最好的，並且能說明「換成其他選擇不會更好」。
 
@@ -800,6 +932,10 @@ for i in range(n - 1):
 
 #### 數學 (Math & Number Theory)
 
+> **這類題在問什麼**：題目考的是數學性質：質數、最大公因數、進位、階乘、斜率。
+>
+> **舉例**：小於 10 的質數有幾個？→ 2、3、5、7，答案 4。（[204. Count Primes](../204.%20Count%20Primes.cpp)）
+
 ```python
 gcd(a, b) = a if b == 0 else gcd(b, a % b)
 
@@ -822,6 +958,10 @@ while n:
 
 #### 位元運算 (Bit Manipulation)
 
+> **這類題在問什麼**：要用二進位的性質解題：數 1 的個數、找只出現一次的數、用 XOR 抵銷。
+>
+> **舉例**：`[4,1,2,1,2]` 裡只出現一次的數？→ 全部 XOR 起來，成對的抵銷，剩下 4。（[136. Single Number](../136.%20Single%20Number.cpp)）
+
 ```
 x ^ x = 0, x ^ 0 = x       → 全部 XOR 起來，成對的會抵銷
 n & (n - 1)                → 去掉最低位的 1（數 1 的個數、判斷 2 的冪）
@@ -833,6 +973,10 @@ mask 枚舉子集：for mask in range(1 << n)
 - 例題：[136. Single Number](../136.%20Single%20Number.cpp)、[260. Single Number III](../260.%20Single%20Number%20III.cpp)、[338. Counting Bits](../338.%20Counting%20Bits.cpp)、[461. Hamming Distance](../461.%20Hamming%20Distance.cpp)
 
 #### 博弈 (Game Theory)
+
+> **這類題在問什麼**：兩個玩家輪流行動、都用最佳策略，問先手會不會贏，或最多能贏多少。
+>
+> **舉例**：`[1,5,2]` 兩人輪流從頭或尾拿一個數，先手能贏嗎？→ 不能，先手最多 1+2=3，後手拿 5。（經典題：486. Predict the Winner）
 
 核心：`dp` 記「目前輪到的人」能領先對手多少，對手的領先就是自己的落後。
 
@@ -846,6 +990,10 @@ dp[i][j] = max(nums[i] - dp[i+1][j], nums[j] - dp[i][j-1])
 - 屬於區間 DP 的一種，詳見下方「DP 詳解 › 區間 DP」。
 
 #### 矩陣與模擬 (Matrix & Simulation)
+
+> **這類題在問什麼**：照題目規則操作二維陣列：螺旋走訪、旋轉、變形，或把二維當成一維來二分搜尋。
+>
+> **舉例**：把 2×2 的 `[[1,2],[3,4]]` 重塑成 1×4 → `[[1,2,3,4]]`。（[566. Reshape the Matrix](../566.%20Reshape%20the%20Matrix.cpp)）
 
 ```python
 # 方向陣列：右、下、左、上（螺旋走訪時撞牆就換下一個方向）
@@ -921,7 +1069,15 @@ def f(狀態):
 
 ### 1. 線性 DP
 
+> **這類題在問什麼**：資料排成一條線（陣列或字串），`dp[i]` 代表「處理到第 i 個」的答案，由前面的格子推出來。
+>
+> **舉例**：依照 `dp[i]` 要看前面哪些格子，分成下面 A、B、C 三種。
+
 #### A. 前幾格型
+
+> **這類題在問什麼**：每一步只有固定幾種選擇（走 1 階或 2 階、偷或不偷），所以只看前一、兩格。
+>
+> **舉例**：每次爬 1 或 2 階，爬到第 4 階有幾種走法？→ 5 種。（[70. Climbing Stairs](../70.%20Climbing%20Stairs.cpp)）
 
 `dp[i]` 只依賴 `dp[i-1]`、`dp[i-2]` 這些固定的前幾格。
 
@@ -941,6 +1097,10 @@ for i in range(2, n + 1):
 - 例題：[70. Climbing Stairs](../70.%20Climbing%20Stairs.cpp)、[198. House Robber](../198.%20House%20Robber.cpp)、[213. House Robber II](../213.%20House%20Robber%20II.cpp)、[91. Decode Ways](../91.%20Decode%20Ways.cpp)
 
 #### B. 枚舉前一個位置型
+
+> **這類題在問什麼**：每個位置可以接在「前面任何一個」位置後面，要找最長的鏈、能不能切開。
+>
+> **舉例**：`[10,9,2,5,3,7,101,18]` 的最長遞增子序列長度？→ `[2,3,7,101]`，答案 4。（[300. Longest Increasing Subsequence](../300.%20Longest%20Increasing%20Subsequence.cpp)）
 
 `dp[i]` 要看「前面任何一個 j」能不能接過來。
 
@@ -962,6 +1122,10 @@ for i in range(n):
 
 #### C. 以 i 結尾型（連續子陣列）
 
+> **這類題在問什麼**：要找「連續」子陣列的最大和、最大乘積，或數符合條件的連續段。
+>
+> **舉例**：`[-2,1,-3,4,-1,2,1,-5,4]` 的最大連續子陣列和？→ `[4,-1,2,1]`，答案 6。（[53. Maximum Subarray](../53.%20Maximum%20Subarray.cpp)）
+
 題目要「連續」時，定義成「**必須以 i 結尾**」，答案取全部 i 的最佳值。
 
 ```python
@@ -982,6 +1146,10 @@ for x in nums[1:]:
 
 ### 2. 網格 DP
 
+> **這類題在問什麼**：在網格上只能往右或往下走，問有幾條路，或最小路徑和。
+>
+> **舉例**：`[[1,3,1],[1,5,1],[4,2,1]]` 從左上走到右下，最小路徑和？→ 1→3→1→1→1，答案 7。（[64. Minimum Path Sum](../64.%20Minimum%20Path%20Sum.cpp)）
+
 只能往右或往下走，所以 `(i, j)` 只會從上面或左邊來。
 
 ```python
@@ -997,6 +1165,10 @@ for i in range(1, m):
 - 例題：[62. Unique Paths](../62.%20Unique%20Paths.cpp)、[64. Minimum Path Sum](../64.%20Minimum%20Path%20Sum.cpp)
 
 ### 3. 雙序列 DP
+
+> **這類題在問什麼**：拿兩個字串（或陣列）互相比較：最長公共子序列、編輯距離、萬用字元匹配。
+>
+> **舉例**：`"abcde"` 和 `"ace"` 的最長公共子序列長度？→ `"ace"`，答案 3。（[1143. Longest Common Subsequence](../1143.%20Longest%20Common%20Subsequence.cpp)）
 
 兩個字串互相比較，`dp[i][j]` 看兩邊的最後一個字元 `s[i-1]`、`t[j-1]`。
 
@@ -1022,6 +1194,10 @@ for i in range(1, m + 1):
 - 例題：[1143. Longest Common Subsequence](../1143.%20Longest%20Common%20Subsequence.cpp)、[72. Edit Distance](../72.%20Edit%20Distance.cpp)、[583. Delete Operation for Two Strings](../583.%20Delete%20Operation%20for%20Two%20Strings.cpp)、[10. Regular Expression Matching](../10.%20Regular%20Expression%20Matching.cpp)
 
 ### 4. 背包 DP
+
+> **這類題在問什麼**：給一堆數字（物品），挑其中一些湊出目標值，問「湊不湊得出來」、「最少要幾個」或「有幾種湊法」。
+>
+> **舉例**：硬幣 `[1,2,5]`，湊出 11 最少要幾枚？→ 5+5+1，答案 3。（[322. Coin Change](../322.%20Coin%20Change.cpp)）
 
 從物品中挑一些，讓總和「剛好 / 不超過」目標。**dp 的索引是容量（目標值），不是物品**。
 
@@ -1056,6 +1232,10 @@ for c in range(1, target + 1):
 - 例題：[416. Partition Equal Subset Sum](../416.%20Partition%20Equal%20Subset%20Sum.cpp)、[494. Target Sum](../494.%20Target%20Sum.cpp)、[474. Ones and Zeroes](../474.%20Ones%20and%20Zeroes.cpp)（0/1）；[322. Coin Change](../322.%20Coin%20Change.cpp)、[518. Coin Change 2](../518.%20Coin%20Change%202.cpp)（完全）；[377. Combination Sum IV](../377.%20Combination%20Sum%20IV.cpp)（排列數）
 
 ### 5. 狀態機 DP
+
+> **這類題在問什麼**：每天處於幾種狀態之一（持有股票、沒持有、冷凍期），而狀態之間的轉換有規則。
+>
+> **舉例**：股價 `[1,2,3,0,2]`，可以買賣多次，但賣出隔天不能買，最大利潤？→ 買 1 賣 2、買 0 賣 2，答案 3。（[309. Best Time to Buy and Sell Stock with Cooldown](../309.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Cooldown.py)）
 
 每天處於幾種狀態之一，先畫出狀態轉換圖，每個狀態一個變數。
 
@@ -1094,6 +1274,10 @@ for p in prices:
 
 ### 6. 區間 DP
 
+> **這類題在問什麼**：答案取決於一段區間 `[i, j]` 怎麼切或怎麼往內縮，例如回文、戳氣球、加括號。
+>
+> **舉例**：`"babad"` 裡最長的回文子字串？→ 由 `s[i] == s[j]` 且 `[i+1, j-1]` 是回文推出 `"bab"`。（[5. Longest Palindromic Substring](../5.%20Longest%20Palindromic%20Substring.py)）
+
 答案取決於區間 `[i, j]` 怎麼切。**大區間依賴小區間**，所以從短的區間算到長的。
 
 ```python
@@ -1118,6 +1302,10 @@ for i in range(n - 1, -1, -1):
 
 ### 7. 樹形 DP
 
+> **這類題在問什麼**：在樹上做選擇（偷或不偷、選或不選），每個節點的最佳解要看子節點的各種狀態。
+>
+> **舉例**：小偷不能同時偷父子兩個相連的房子，樹 `[3,2,3,null,3,null,1]` 最多偷多少？→ 3+3+1，答案 7。（[337. House Robber III](../337.%20House%20Robber%20III.cpp)）
+
 在樹上做 DP，每個節點回傳「多個狀態」，父節點用子節點的狀態算自己的。
 
 ```python
@@ -1136,6 +1324,10 @@ return max(dfs(root))
 - 例題：[337. House Robber III](../337.%20House%20Robber%20III.cpp)、[124. Binary Tree Maximum Path Sum](../124.%20Binary%20Tree%20Maximum%20Path%20Sum.cpp)、[543. Diameter of Binary Tree](../543.%20Diameter%20of%20Binary%20Tree.cpp)、[687. Longest Univalue Path](../687.%20Longest%20Univalue%20Path.cpp)、[2925. Maximum Score After Applying Operations on a Tree](../2925.%20Maximum%20Score%20After%20Applying%20Operations%20on%20a%20Tree.cpp)
 
 ### 8. 狀態壓縮 DP
+
+> **這類題在問什麼**：n 很小（≤ 20），狀態需要記「哪些元素已經用過 / 拜訪過」。
+>
+> **舉例**：n 個點的圖，從任意點出發把每個點都拜訪過，最短要走幾步？（[847. Shortest Path Visiting All Nodes](../847.%20Shortest%20Path%20Visiting%20All%20Nodes.cpp)）
 
 n ≤ 20 時，用整數 `mask` 的第 i 位表示「元素 i 用過了沒」。
 

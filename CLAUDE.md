@@ -105,3 +105,4 @@ class Solution: ...
 - 這份檔案**手動維護**，不是腳本產生的。新增內容時保留既有段落，依主題加新的 `##` 章節。
 - 和 Progress-by-Topic.md 的分工：進度、題數、題號放 Progress-by-Topic.md；觀念、判斷方法、心得放 Study-Notes.md。
 - [review/Study-Notes.html](review/Study-Notes.html) 是 Study-Notes.md 的 HTML 閱讀版，由 [review/build_notes_html.py](review/build_notes_html.py) 產生，**不要手動編輯**。每次修改 Study-Notes.md 後，都要執行 `python3 review/build_notes_html.py` 重新產生 HTML，並和 MD 一起 commit，避免兩者不同步。
+- HTML 裡每個題型的互動動畫寫在 [review/notes_viz.js](review/notes_viz.js)，標題和動畫的對應寫在 build_notes_html.py 的 `VIZ_MAP`。改了 Study-Notes.md 的標題時要同步更新 `VIZ_MAP`（腳本會對找不到的標題印出警告）；新增題型時，視需要在 notes_viz.js 加動畫並登記到 `VIZ_MAP`。
