@@ -323,7 +323,7 @@ def("stack", "Stack：括號配對", () => run((S) => {
   }
 }));
 
-def("mono", "單調堆疊：下一個更大元素", () => run((S) => {
+const monoStack = (S) => {
   const nums = [2, 1, 2, 4, 3], n = nums.length, res = Array(n).fill(-1), st = [];
   const stp = (c) => A("stack（存索引，對應值由底到頂遞減）", st.map((k) => `${k}:${nums[k]}`), { noidx: true, cls: c || {} });
   S("由左往右掃。新元素比堆疊頂大，堆疊頂的「下一個更大」就是它。", A("nums", nums), stp(), A("res", res));
@@ -337,7 +337,36 @@ def("mono", "單調堆疊：下一個更大元素", () => run((S) => {
     S(`push ${i}（值 ${nums[i]}），它還在等自己的「下一個更大」`, A("nums", nums, { cls: { [i]: "cur" } }), stp({ [st.length - 1]: "mark" }), A("res", res));
   }
   S("掃完後還在堆疊裡的元素，右邊沒有更大的 → 維持 −1。每個元素只進出堆疊一次，O(n)。", A("nums", nums), stp(), A("res", res, { cls: rg(0, n - 1, "ok") }));
-}));
+};
+
+const monoQueue = (S) => {
+  const nums = [1, 3, -1, -3, 5, 3, 6, 7], k = 3, n = nums.length, dq = [], res = [];
+  const dqp = (c) => A("deque（存索引，值由前到後遞減）", dq.map((j) => `${j}:${nums[j]}`), { noidx: true, cls: c || {}, ptr: dq.length ? ptr([0, "前"], [dq.length - 1, "後"]) : {} });
+  const win = (i, extra) => Object.assign(rg(Math.max(0, i - k + 1), i, "win"), extra || {});
+  S(`滑動視窗最大值，k = ${k}。deque 前端永遠是視窗內最大值的索引；比新元素小的舊元素不可能再當最大值，從後端丟掉。`, A("nums", nums), dqp(), A("res", res));
+  for (let i = 0; i < n; i++) {
+    if (dq.length && dq[0] <= i - k) {
+      S(`i = ${i}：前端索引 ${dq[0]} 已經滑出視窗 [${i - k + 1}, ${i}] → 從前端 popleft`, A("nums", nums, { cls: win(i, { [dq[0]]: "bad" }), ptr: ptr([i, "i"]) }), dqp({ 0: "bad" }), A("res", res));
+      dq.shift();
+    }
+    while (dq.length && nums[dq[dq.length - 1]] <= nums[i]) {
+      const j = dq[dq.length - 1];
+      S(`nums[${i}] = ${nums[i]} ≥ 後端 nums[${j}] = ${nums[j]} → ${nums[j]} 比新來的小、又比較早離開視窗，不可能再當最大值，從後端 pop`, A("nums", nums, { cls: win(i, { [i]: "cur", [j]: "bad" }), ptr: ptr([i, "i"]) }), dqp({ [dq.length - 1]: "bad" }), A("res", res));
+      dq.pop();
+    }
+    dq.push(i);
+    if (i >= k - 1) {
+      res.push(nums[dq[0]]);
+      S(`push ${i}（值 ${nums[i]}）。視窗 [${i - k + 1}, ${i}] 的最大值 = 前端 nums[${dq[0]}] = ${nums[dq[0]]}`, A("nums", nums, { cls: win(i, { [i]: "cur", [dq[0]]: "ok" }), ptr: ptr([i, "i"]) }), dqp({ [dq.length - 1]: "mark", 0: "ok" }), A("res", res, { cls: { [res.length - 1]: "mark" } }));
+    } else {
+      S(`push ${i}（值 ${nums[i]}）。視窗還不滿 ${k} 個，先不記答案`, A("nums", nums, { cls: win(i, { [i]: "cur" }), ptr: ptr([i, "i"]) }), dqp({ [dq.length - 1]: "mark" }), A("res", res));
+    }
+  }
+  S("完成。每個索引最多進、出 deque 各一次，均攤 O(n)；前端最大、後端最小，所以叫單調佇列。", A("nums", nums), A("res", res, { cls: rg(0, res.length - 1, "ok") }));
+};
+
+def("mono", "單調堆疊 / 單調佇列", () => (vi) => run(vi === 0 ? monoStack : monoQueue),
+  { variants: ["單調堆疊：下一個更大元素", "單調佇列：滑動視窗最大值"] });
 
 def("heap", "小頂堆：維持大小 k 找第 k 大", () => run((S) => {
   const nums = [5, 1, 9, 3, 7, 2, 8], k = 3, h = [];
@@ -393,7 +422,7 @@ def("bs", "二分搜尋：找第一個 ≥ target 的位置", () => run((S) => {
   S(`lo = hi = ${lo} → 第一個 ≥ ${target} 的位置是 ${lo}。每次砍掉一半，O(log n)。`, A("nums", nums, { cls: { [lo]: "ok" }, ptr: ptr([lo, "lo hi"]) }), V({ lo, hi }));
 }));
 
-def("sort", "Quick Select：只往答案那一邊找", () => run((S) => {
+const quickSelect = (S) => {
   const a = [7, 2, 9, 4, 1, 8, 5], k = 2;
   const out = (l, r, extra) => { const o = {}; a.forEach((_, x) => { if (x < l || x > r) o[x] = "dim"; }); return Object.assign(o, extra || {}); };
   S(`找第 ${k + 1} 小（排序後索引 ${k}）。每次選最右邊當 pivot，分成「< pivot」和「≥ pivot」兩邊。`, A("a", a), V({ k }));
@@ -416,7 +445,35 @@ def("sort", "Quick Select：只往答案那一邊找", () => run((S) => {
     if (p === k) return;
     if (p > k) r = p - 1; else l = p + 1;
   }
-}));
+};
+
+const bucketSort = (S) => {
+  const nums = [3, 1, 1, 2, 3, 1, 3, 3], k = 2, n = nums.length, cnt = new Map(), res = [];
+  const bucket = Array.from({ length: n + 1 }, () => []);
+  const cc = (hl) => C("Counter（值 → 次數）", [...cnt].map(([v, c]) => `${v} → ${c}`), { cls: hl != null ? { [[...cnt.keys()].indexOf(hl)]: "mark" } : {} });
+  const bk = (cls, p) => A("bucket[次數] = 出現這麼多次的值", bucket.map((b) => (b.length ? b.join(",") : "·")), { cls: cls || {}, ptr: p || {}, wide: true });
+  const rs = (cls) => C("res", res.map(String), { cls: cls || {} });
+  const allDim = () => A("nums", nums, { cls: rg(0, n - 1, "dim") });
+  S(`Top K Frequent：找出現最多次的 ${k} 個數。次數最多是 n = ${n}，所以開 n + 1 個桶、用「次數」當索引，就不必排序。`, A("nums", nums), cc(), bk(), rs());
+  for (let i = 0; i < n; i++) {
+    cnt.set(nums[i], (cnt.get(nums[i]) || 0) + 1);
+    S(`第 1 步 計數：nums[${i}] = ${nums[i]} → 出現 ${cnt.get(nums[i])} 次`, A("nums", nums, { cls: rg(0, i - 1, "dim", { [i]: "cur" }) }), cc(nums[i]), bk(), rs());
+  }
+  for (const [v, c] of cnt) {
+    bucket[c].push(v);
+    S(`第 2 步 分桶：${v} 出現 ${c} 次 → 放進 bucket[${c}]`, allDim(), cc(v), bk({ [c]: "mark" }), rs());
+  }
+  for (let f = n; f >= 1 && res.length < k; f--) {
+    if (!bucket[f].length) { S(`第 3 步 從次數最大的桶往回掃：bucket[${f}] 是空的 → 跳過`, allDim(), cc(), bk({ [f]: "dim" }, { [f]: "f" }), rs()); continue; }
+    const before = res.length;
+    for (const v of bucket[f]) if (res.length < k) res.push(v);
+    S(`bucket[${f}] 有 ${bucket[f].join("、")} → 加進答案${res.length >= k ? `，湊滿 ${k} 個就停` : ""}`, allDim(), cc(), bk({ [f]: "ok" }, { [f]: "f" }), rs(rg(before, res.length - 1, "mark")));
+  }
+  S(`答案 [${res.join(", ")}]。計數、分桶、掃桶都是 O(n)，整體 O(n)，比排序的 O(n log n) 快。`, allDim(), cc(), bk(), rs(rg(0, res.length - 1, "ok")));
+};
+
+def("sort", "排序：Quick Select / Bucket Sort", () => (vi) => run(vi === 0 ? quickSelect : bucketSort),
+  { variants: ["Quick Select：只往答案那一邊找", "Bucket Sort：Top K 高頻元素"] });
 
 def("ordered", "有序集合：在視窗內找最接近的值", () => run((S) => {
   const nums = [8, 1, 5, 12, 6], K = 2, t = 1, sl = [];
@@ -718,7 +775,7 @@ def("uf", "並查集：合併與找環", () => run((S) => {
   view("全部處理完。路徑壓縮讓之後的 find 幾乎是 O(1)。", E.length);
 }));
 
-def("sp", "Dijkstra：每次確定最近的點", () => run((S) => {
+const dijkstra = (S) => {
   const P = { A: [40, 110], B: [160, 40], C: [160, 180], D: [280, 110], E: [390, 110] };
   const E = [["A", "B", 4], ["A", "C", 1], ["C", "B", 2], ["B", "D", 1], ["C", "D", 5], ["D", "E", 3]];
   const nodes = Object.keys(P).map((k) => ({ id: k, x: P[k][0], y: P[k][1] }));
@@ -750,9 +807,46 @@ def("sp", "Dijkstra：每次確定最近的點", () => run((S) => {
     }
   }
   view("堆空了 → 全部點的最短距離都確定。時間 O(E log V)。");
-}));
+};
 
-def("mst", "Kruskal：從最便宜的邊開始挑", () => run((S) => {
+const bellmanFord = (S) => {
+  const P = { A: [40, 110], B: [160, 40], C: [160, 180], D: [280, 110], E: [390, 110] };
+  const E = [["A", "B", 4], ["A", "C", 1], ["C", "B", 2], ["B", "D", 1], ["C", "D", 5], ["D", "E", 3]];
+  const keys = Object.keys(P), K = 3;
+  const nodes = keys.map((k) => ({ id: k, x: P[k][0], y: P[k][1] }));
+  const dist = {}; keys.forEach((k) => (dist[k] = k === "A" ? 0 : Infinity));
+  const view = (msg, prev, round, hl, hlc, tcls) => {
+    const nsub = {}, ncls = {};
+    keys.forEach((k) => (nsub[k] = `dist ${show(dist[k])}`));
+    if (hl != null) { ncls[E[hl][0]] = "cmp"; ncls[E[hl][1]] = "cur"; }
+    const edges = E.map(([a, b, w], i) => ({ a, b, w, d: true, c: i === hl ? hlc || "hl" : "" }));
+    S(msg, G("有向加權圖（求 A → E，最多 3 條邊）", nodes, edges, { ncls, nsub, w: 430, h: 220 }),
+      T("dist 表", [keys.map((k) => show(prev[k])), keys.map((k) => show(dist[k]))], { ch: keys, rh: ["prev（上一輪）", "cur（這一輪）"], cls: tcls || {} }),
+      V({ 第幾輪: round, "最多邊數 k": K }));
+  };
+  view(`dist[A] = 0，其他 ∞。每一輪把「所有邊」都鬆弛一次；跑 k = ${K} 輪，就得到「最多用 ${K} 條邊」的最短距離。`, dist, 0);
+  for (let r = 1; r <= K; r++) {
+    const prev = Object.assign({}, dist);
+    view(`第 ${r} 輪：先複製 prev = dist，這輪只拿 prev 去更新。否則同一輪可能連走好幾條邊，超過步數限制。`, prev, r);
+    E.forEach(([u, v, w], i) => {
+      const iu = keys.indexOf(u), iv = keys.indexOf(v);
+      if (prev[u] === Infinity) { view(`邊 ${u} → ${v}：prev[${u}] = ∞（${r - 1} 條邊內到不了 ${u}）→ 跳過`, prev, r, i, "bad", { [`0,${iu}`]: "bad" }); return; }
+      const nd = prev[u] + w;
+      if (nd < dist[v]) {
+        const old = dist[v]; dist[v] = nd;
+        view(`邊 ${u} → ${v}（${w}）：prev[${u}] + ${w} = ${nd} < ${show(old)} → cur[${v}] = ${nd}`, prev, r, i, "ok", { [`0,${iu}`]: "cmp", [`1,${iv}`]: "mark" });
+      } else {
+        view(`邊 ${u} → ${v}（${w}）：prev[${u}] + ${w} = ${nd} ≥ ${show(dist[v])} → 不更新`, prev, r, i, "bad", { [`0,${iu}`]: "cmp", [`1,${iv}`]: "bad" });
+      }
+    });
+  }
+  view(`跑完 ${K} 輪：最多 ${K} 條邊時 dist[E] = ${dist.E}（A→B→D→E）。不限步數的最短路是 7（A→C→B→D→E，要 4 條邊）。一般最短路跑 V − 1 輪即可；第 V 輪還能更新就代表有負環。時間 O(k·E)。`, dist, K, null, null, { [`1,${keys.indexOf("E")}`]: "ok" });
+};
+
+def("sp", "加權最短路徑：Dijkstra / Bellman-Ford", () => (vi) => run(vi === 0 ? dijkstra : bellmanFord),
+  { variants: ["Dijkstra：每次確定最近的點", "Bellman-Ford：最多 k 條邊的最短路"] });
+
+const kruskal = (S) => {
   const P = { A: [50, 60], B: [210, 40], C: [130, 175], D: [300, 170], E: [390, 70] };
   const E = [["A", "B", 1], ["C", "D", 2], ["A", "C", 3], ["B", "C", 4], ["B", "D", 5], ["D", "E", 6], ["C", "E", 7]];
   const nodes = Object.keys(P).map((k) => ({ id: k, x: P[k][0], y: P[k][1] }));
@@ -773,9 +867,46 @@ def("mst", "Kruskal：從最便宜的邊開始挑", () => run((S) => {
     else { st[i] = "bad"; view(`${a}${b}（${w}）：${a}、${b} 已經連通，選了會成環 → 跳過`, i); }
   }
   view(`已選 ${used} = n − 1 條邊 → 完成，最小總成本 = ${total}。`);
-}));
+};
 
-def("advgraph", "Hierholzer：每條邊恰好走一次", () => run((S) => {
+const prim = (S) => {
+  const P = { A: [50, 60], B: [210, 40], C: [130, 175], D: [300, 170], E: [390, 70] };
+  const E = [["A", "B", 1], ["C", "D", 2], ["A", "C", 3], ["B", "C", 4], ["B", "D", 5], ["D", "E", 6], ["C", "E", 7]];
+  const nodes = Object.keys(P).map((k) => ({ id: k, x: P[k][0], y: P[k][1] }));
+  const adj = {}; E.forEach(([a, b, w], i) => { (adj[a] = adj[a] || []).push([b, w, i]); (adj[b] = adj[b] || []).push([a, w, i]); });
+  const inT = new Set(), st = E.map(() => ""); let pq = [], total = 0;
+  const view = (msg, k) => {
+    pq.sort((x, y) => x[0] - y[0]);
+    const inPq = new Set(pq.map((x) => x[3])), ncls = {};
+    inT.forEach((x) => (ncls[x] = "ok"));
+    const edges = E.map(([a, b, w], i) => ({ a, b, w, c: i === k ? st[i] || "hl" : st[i] || (inPq.has(i) ? "cand" : "") }));
+    S(msg, G("加權無向圖（綠 = 樹裡的點和邊，虛線 = 堆裡的候選邊）", nodes, edges, { ncls, w: 430, h: 215 }),
+      C("最小堆（權重:邊）", pq.map(([w, u, v]) => `${w}:${u}${v}`), { cls: { 0: "cur" } }), V({ total, 樹裡的點: [...inT].join("") || "—" }));
+  };
+  const grow = (u) => {
+    inT.add(u);
+    const added = [];
+    for (const [v, w, i] of adj[u]) if (!inT.has(v)) { pq.push([w, u, v, i]); added.push(`${u}${v}:${w}`); }
+    return added;
+  };
+  view("Prim：從任一點出發（選 A），每次從最小堆拿出「一端在樹裡、一端在樹外」最便宜的邊，把樹往外長一個點。");
+  let added = grow("A");
+  view(`A 加入樹，把 A 的邊 ${added.join("、")} 放進最小堆`);
+  while (pq.length && inT.size < nodes.length) {
+    pq.sort((x, y) => x[0] - y[0]);
+    const [w, u, v, i] = pq.shift();
+    if (inT.has(v)) { st[i] = "bad"; view(`取出 ${u}${v}（${w}）：${v} 已經在樹裡，選了會成環 → 丟掉`, i); continue; }
+    st[i] = "ok"; total += w;
+    added = grow(v);
+    view(`取出最便宜的 ${u}${v}（${w}）：${v} 還在樹外 → 加入，total = ${total}${added.length ? `；${v} 連到樹外的邊 ${added.join("、")} 放進堆` : ""}`, i);
+  }
+  view(`所有點都進樹了 → 完成，最小總成本 = ${total}（和 Kruskal 一樣）。時間 O(E log V)，稠密圖（邊很多）適合 Prim，稀疏圖用 Kruskal 好寫。`);
+};
+
+def("mst", "最小生成樹：Kruskal / Prim", () => (vi) => run(vi === 0 ? kruskal : prim),
+  { variants: ["Kruskal：從最便宜的邊開始挑", "Prim：從一個點用最小堆往外長"] });
+
+const hierholzer = (S) => {
   const P = { A: [60, 110], B: [190, 40], C: [190, 180], D: [330, 110] };
   const E = [["A", "B"], ["B", "C"], ["C", "A"], ["A", "D"]];
   const nodes = Object.keys(P).map((k) => ({ id: k, x: P[k][0], y: P[k][1] }));
@@ -799,7 +930,52 @@ def("advgraph", "Hierholzer：每條邊恰好走一次", () => run((S) => {
     view(`${u} 沒有邊可以走了 → 加進 path`, u);
   })("A");
   view(`反轉 path：${path.slice().reverse().join(" → ")}。先走進死路 D 也沒關係，後序加入會把它排到最後。`);
-}));
+};
+
+const tarjan = (S) => {
+  const P = { 0: [40, 50], 1: [140, 115], 2: [40, 180], 3: [250, 115], 4: [340, 50], 5: [340, 180], 6: [430, 50] };
+  const E = [[0, 1], [1, 2], [2, 0], [1, 3], [3, 4], [4, 5], [5, 3], [4, 6]];
+  const nodes = Object.keys(P).map((k) => ({ id: +k, x: P[k][0], y: P[k][1] }));
+  const adj = {}; E.forEach(([a, b], i) => { (adj[a] = adj[a] || []).push([b, i]); (adj[b] = adj[b] || []).push([a, i]); });
+  const disc = {}, low = {}, ec = E.map(() => ""), stack = [], bridges = []; let t = 0;
+  const view = (msg, cur, hl) => {
+    const ncls = {}, nsub = {};
+    nodes.forEach((n) => { if (disc[n.id] != null) { ncls[n.id] = "ok"; nsub[n.id] = `${disc[n.id]} / ${low[n.id]}`; } });
+    if (cur != null) ncls[cur] = "cur";
+    const edges = E.map(([a, b], i) => ({ a, b, c: i === hl && !ec[i] ? "hl" : ec[i] }));
+    S(msg, G("無向圖（點下方 = disc / low；綠 = 樹邊、虛線 = 回邊、紅虛線 = 橋）", nodes, edges, { ncls, nsub, w: 470, h: 225 }),
+      A("遞迴堆疊", stack, { noidx: true }), C("找到的橋", bridges));
+  };
+  view("Tarjan 找橋：disc[u] = 第幾個被拜訪，low[u] = u 的子樹靠「一條回邊」最早能回到的 disc。子節點 v 的 low[v] > disc[u]，代表 v 回不到 u 之上 → u-v 是橋。");
+  (function dfs(u, pe) {
+    disc[u] = low[u] = t++; stack.push(u);
+    view(`進入 ${u}：disc = low = ${disc[u]}`, u);
+    for (const [v, ei] of adj[u]) {
+      if (ei === pe || ec[ei]) continue; // 來時的邊、或另一端已經處理過的回邊
+      if (disc[v] == null) {
+        ec[ei] = "ok";
+        view(`${u} → ${v}：${v} 還沒拜訪 → 樹邊，往下 DFS`, u, ei);
+        dfs(v, ei);
+        low[u] = Math.min(low[u], low[v]);
+        if (low[v] > disc[u]) {
+          ec[ei] = "bad"; bridges.push(`${u}-${v}`);
+          view(`回到 ${u}：low[${v}] = ${low[v]} > disc[${u}] = ${disc[u]} → ${v} 的子樹繞不回 ${u} 或更早的點 → ${u}-${v} 是橋！`, u, ei);
+        } else {
+          view(`回到 ${u}：low[${u}] = min(low[${u}], low[${v}]) = ${low[u]}；low[${v}] = ${low[v]} ≤ disc[${u}] = ${disc[u]} → 不是橋`, u, ei);
+        }
+      } else {
+        ec[ei] = "cand"; const old = low[u];
+        low[u] = Math.min(low[u], disc[v]);
+        view(`${u} → ${v}：${v} 已經拜訪過 → 回邊。low[${u}] = min(${old}, disc[${v}] = ${disc[v]}) = ${low[u]}`, u, ei);
+      }
+    }
+    stack.pop();
+  })(0, -1);
+  view(`DFS 結束，橋是 ${bridges.join("、")}：拿掉任一條圖就斷開。環上的邊都有回邊繞過去，所以不是橋。時間 O(V + E)。`);
+};
+
+def("advgraph", "進階圖論：Euler Path / Tarjan", () => (vi) => run(vi === 0 ? hierholzer : tarjan),
+  { variants: ["Euler Path（Hierholzer）：每條邊恰好走一次", "Tarjan：找橋（關鍵連線）"] });
 
 /* ========================= 搜尋與分治 ========================= */
 
