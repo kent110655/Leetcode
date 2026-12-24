@@ -255,6 +255,7 @@
   "1792": ["heap", "greedy"],
   "1801": ["heap", "sim"],
   "1834": ["heap", "sort", "sim"],
+  "1838": ["window", "sort"],
   "1899": ["greedy"],
   "1905": ["graph"],
   "2296": ["design", "ll"],

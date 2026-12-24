@@ -1,7 +1,7 @@
 # LeetCode 題型分佈與進度總覽
 
 > 此檔由 `review/build_progress.py` 自動產生，請勿手動編輯；要修改分類請改 `review/classification.json` 後重新執行腳本。
-> 統計範圍：已分類 **271 題**（共 275 個解答檔，同一題的多個版本只算一題）。
+> 統計範圍：已分類 **272 題**（共 276 個解答檔，同一題的多個版本只算一題）。
 > 一題用到多種技巧時，會同時出現在每個相關題型中，所以各題型題數加總會大於總題數。
 > 分類依據：LeetCode 題目內容 ＋ 我在檔案中實際寫的解法（包含註解中的其他解法）。
 > 點擊題號可直接開啟該題的解答檔；`-v2` 表示同一題的第二個版本檔案。
@@ -18,7 +18,7 @@
 | 陣列、字串與雜湊 | 字串匹配 (KMP / Rabin-Karp) | 0 |
 | 指標與區間 | 雙指標 (Two Pointers) | 17 |
 | 指標與區間 | 快慢指標 (Fast & Slow Pointers) | 7 |
-| 指標與區間 | 滑動視窗 (Sliding Window) | 11 |
+| 指標與區間 | 滑動視窗 (Sliding Window) | 12 |
 | 指標與區間 | 前綴和 (Prefix Sum) | 6 |
 | 指標與區間 | 區間問題 (Intervals) | 8 |
 | 指標與區間 | 掃描線 / 差分陣列 (Sweep Line) | 0 |
@@ -26,7 +26,7 @@
 | 堆疊、佇列與堆積 | 單調堆疊 / 單調佇列 (Monotonic Stack / Queue) | 9 |
 | 堆疊、佇列與堆積 | 堆積 / 優先佇列 (Heap / Priority Queue) | 18 |
 | 二分搜尋與排序 | 二分搜尋 (Binary Search) | 21 |
-| 二分搜尋與排序 | 排序 / Quick Select / Bucket Sort | 19 |
+| 二分搜尋與排序 | 排序 / Quick Select / Bucket Sort | 20 |
 | 二分搜尋與排序 | 有序集合 (Ordered Set / TreeMap) | 5 |
 | 鏈結串列與設計 | 鏈結串列 (Linked List) | 18 |
 | 鏈結串列與設計 | 資料結構設計 (Design) | 18 |
@@ -71,7 +71,7 @@
 |---|---|---:|
 | 雙指標 (Two Pointers) | [5](../5.%20Longest%20Palindromic%20Substring.py) [11](../11.%20Container%20With%20Most%20Water.cpp) [15](../15.%203Sum.cpp) [16](../16.%203Sum%20Closest.cpp) [18](../18.%204Sum%28KSum%29.cpp) [75](../75.%20Sort%20Colors.cpp) [88](../88.%20Merge%20Sorted%20Array.cpp) [160](../160.%20Intersection%20of%20Two%20Linked%20Lists.cpp) [283](../283.%20Move%20Zeroes.cpp) [345](../345.%20Reverse%20Vowels%20of%20a%20String.cpp) [392](../392.%20Is%20Subsequence.cpp) [524](../524.%20Longest%20Word%20in%20Dictionary%20through%20Deleting.cpp) [532](../532.%20K-diff%20Pairs%20in%20an%20Array.cpp) [633](../633.%20Sum%20of%20Square%20Numbers.cpp) [647](../647.%20Palindromic%20Substrings.cpp) [680](../680.%20Valid%20Palindrome%20II.cpp) [986](../986.%20Interval%20List%20Intersections.cpp) | 17 |
 | 快慢指標 (Fast & Slow Pointers) | [19](../19.%20Remove%20Nth%20Node%20From%20End%20of%20List.cpp) [109](../109.%20Convert%20Sorted%20List%20to%20Binary%20Search%20Tree.cpp) [141](../141.%20Linked%20List%20Cycle.cpp) [143](../143.%20Reorder%20List.py) [234](../234.%20Palindrome%20Linked%20List.cpp) [287](../287.%20Find%20the%20Duplicate%20Number.cpp) [565](../565.%20Array%20Nesting.cpp) | 7 |
-| 滑動視窗 (Sliding Window) | [3](../3.%20Longest%20Substring%20Without%20Repeating%20Characters.py) [30](../30.%20Substring-with-Concatenation-of-All-Words.cpp) [76](../76.%20Minimum-Window-Substring.cpp) [220](../220.Contains-Duplicate-III.cpp) [239](../239.%20Sliding%20Window%20Maximum.cpp) [424](../424.%20Longest%20Repeating%20Character%20Replacement.py) [567](../567.%20Permutation%20in%20String.py) [1004](../1004.%20Max%20Consecutive%20Ones%20III.py) [1696](../1696.%20Jump%20Game%20VI.cpp) [2762](../2762.%20Continuous%20Subarrays.cpp) [4140](../4140.%20Count%20Pairs%20With%20Equal%20Digit%20Sum%20and%20Index%20Gap.py) | 11 |
+| 滑動視窗 (Sliding Window) | [3](../3.%20Longest%20Substring%20Without%20Repeating%20Characters.py) [30](../30.%20Substring-with-Concatenation-of-All-Words.cpp) [76](../76.%20Minimum-Window-Substring.cpp) [220](../220.Contains-Duplicate-III.cpp) [239](../239.%20Sliding%20Window%20Maximum.cpp) [424](../424.%20Longest%20Repeating%20Character%20Replacement.py) [567](../567.%20Permutation%20in%20String.py) [1004](../1004.%20Max%20Consecutive%20Ones%20III.py) [1696](../1696.%20Jump%20Game%20VI.cpp) [1838](../1838.%20Frequency%20of%20the%20Most%20Frequent%20Element.py) [2762](../2762.%20Continuous%20Subarrays.cpp) [4140](../4140.%20Count%20Pairs%20With%20Equal%20Digit%20Sum%20and%20Index%20Gap.py) | 12 |
 | 前綴和 (Prefix Sum) | [238](../238.%20Product%20of%20Array%20Except%20Self.cpp) [303](../303.%20Range%20Sum%20Query%20-%20Immutable.cpp) [437](../437.%20Path%20Sum%20III.cpp) [525](../525.%20Contiguous%20Array.cpp) [560](../560.%20Subarray%20Sum%20Equals%20K.py) [930](../930.Binary-Subarrays-With-Sum.cpp) | 6 |
 | 區間問題 (Intervals) | [56](../56.%20Merge%20Intervals.py) [57](../57.%20Insert%20Interval.py) [435](../435.%20Non-overlapping%20Intervals.cpp) [452](../452.%20Minimum%20Number%20of%20Arrows%20to%20Burst%20Balloons.cpp) [646](../646.%20Maximum%20Length%20of%20Pair%20Chain.cpp) [715](../715.Range-Module.cpp) [729](../729.%20My%20Calendar.cpp) [986](../986.%20Interval%20List%20Intersections.cpp) | 8 |
 | 掃描線 / 差分陣列 (Sweep Line) |  | 0 |
@@ -89,7 +89,7 @@
 | 題型 | 我寫過的題號 | 題數 |
 |---|---|---:|
 | 二分搜尋 (Binary Search) | [4](../4.%20Median%20of%20Two%20Sorted%20Arrays.cpp) [33](../33.%20Search%20in%20Rotated%20Sorted%20Array.cpp) [34](../34.%20Find%20First%20and%20Last%20Position%20of%20Element%20in%20Sorted%20Array.cpp) [69](../69.%20Sqrt%28x%29.cpp) [74](../74.%20Search%20a%202D%20Matrix.py) [81](../81.%20Search%20in%20Rotated%20Sorted%20Array%20II.cpp) [153](../153.%20Find%20Minimum%20in%20Rotated%20Sorted%20Array.cpp) [154](../154.%20Find%20Minimum%20in%20Rotated%20Sorted%20Array%20II.cpp) [215](../215.%20Kth%20Largest%20Element%20in%20an%20Array.cpp) [215-v2](../215.%20Kth%20Largest%20Element%20in%20an%20Array.py) [215-v3](../215.%20Kth%20Largest%20Element%20in%20an%20Array%20ver2.cpp) [240](../240.%20Search%20a%202D%20Matrix%20II.cpp) [278](../278.%20First%20Bad%20Version.cpp) [287](../287.%20Find%20the%20Duplicate%20Number.cpp) [300](../300.%20Longest%20Increasing%20Subsequence.cpp) [367](../367.%20Valid%20Perfect%20Square.cpp) [378](../378.%20Kth%20Smallest%20Element%20in%20a%20Sorted%20Matrix.cpp) [540](../540.%20Single%20Element%20in%20a%20Sorted%20Array.cpp) [744](../744.%20Find%20Smallest%20Letter%20Greater%20Than%20Target.cpp) [875](../875.%20Koko%20Eating%20Bananas.py) [981](../981.%20Time%20Based%20Key-Value%20Store.py) [1011](../1011.%20Capacity%20To%20Ship%20Packages%20Within%20D%20Days.cpp) [2940](../2940.Find-Building-Where-Alice-and-Bob-Can-Meet.cpp) | 21 |
-| 排序 / Quick Select / Bucket Sort | [15](../15.%203Sum.cpp) [16](../16.%203Sum%20Closest.cpp) [18](../18.%204Sum%28KSum%29.cpp) [75](../75.%20Sort%20Colors.cpp) [169](../169.%20Majority%20Element.cpp) [215](../215.%20Kth%20Largest%20Element%20in%20an%20Array.cpp) [215-v2](../215.%20Kth%20Largest%20Element%20in%20an%20Array.py) [215-v3](../215.%20Kth%20Largest%20Element%20in%20an%20Array%20ver2.cpp) [347](../347.%20Top%20K%20Frequent%20Elements.cpp) [406](../406.%20Queue%20Reconstruction%20by%20Height.cpp) [451](../451.%20Sort%20Characters%20By%20Frequency.cpp) [455](../455.%20Assign%20Cookies.cpp) [462](../462.%20Minimum%20Moves%20to%20Equal%20Array%20Elements%20II.cpp) [524](../524.%20Longest%20Word%20in%20Dictionary%20through%20Deleting.cpp) [532](../532.%20K-diff%20Pairs%20in%20an%20Array.cpp) [628](../628.%20Maximum%20Product%20of%20Three%20Numbers.cpp) [645](../645.%20Set%20Mismatch.cpp) [853](../853.%20Car%20Fleet.py) [1834](../1834.%20Single-Threaded%20CPU.cpp) [2940](../2940.Find-Building-Where-Alice-and-Bob-Can-Meet.cpp) [3645](../3645.%20Maximum%20Total%20from%20Optimal%20Activation%20Order.cpp) | 19 |
+| 排序 / Quick Select / Bucket Sort | [15](../15.%203Sum.cpp) [16](../16.%203Sum%20Closest.cpp) [18](../18.%204Sum%28KSum%29.cpp) [75](../75.%20Sort%20Colors.cpp) [169](../169.%20Majority%20Element.cpp) [215](../215.%20Kth%20Largest%20Element%20in%20an%20Array.cpp) [215-v2](../215.%20Kth%20Largest%20Element%20in%20an%20Array.py) [215-v3](../215.%20Kth%20Largest%20Element%20in%20an%20Array%20ver2.cpp) [347](../347.%20Top%20K%20Frequent%20Elements.cpp) [406](../406.%20Queue%20Reconstruction%20by%20Height.cpp) [451](../451.%20Sort%20Characters%20By%20Frequency.cpp) [455](../455.%20Assign%20Cookies.cpp) [462](../462.%20Minimum%20Moves%20to%20Equal%20Array%20Elements%20II.cpp) [524](../524.%20Longest%20Word%20in%20Dictionary%20through%20Deleting.cpp) [532](../532.%20K-diff%20Pairs%20in%20an%20Array.cpp) [628](../628.%20Maximum%20Product%20of%20Three%20Numbers.cpp) [645](../645.%20Set%20Mismatch.cpp) [853](../853.%20Car%20Fleet.py) [1834](../1834.%20Single-Threaded%20CPU.cpp) [1838](../1838.%20Frequency%20of%20the%20Most%20Frequent%20Element.py) [2940](../2940.Find-Building-Where-Alice-and-Bob-Can-Meet.cpp) [3645](../3645.%20Maximum%20Total%20from%20Optimal%20Activation%20Order.cpp) | 20 |
 | 有序集合 (Ordered Set / TreeMap) | [220](../220.Contains-Duplicate-III.cpp) [295](../295.Find-Median-from-Data-Stream.cpp) [715](../715.Range-Module.cpp) [729](../729.%20My%20Calendar.cpp) [2940](../2940.Find-Building-Where-Alice-and-Bob-Can-Meet.cpp) | 5 |
 
 ## 鏈結串列與設計
