@@ -328,7 +328,7 @@ tr.sub td:first-child { font-weight: 400; padding-left: 28px; }
 </ul>
 </aside>
 <main><div class="content">
-<div class="meta">由 Study-Notes.md 產生 · 2026-12-23 11:51</div>
+<div class="meta">由 Study-Notes.md 產生 · 2026-12-25 17:52</div>
 <h1 id="leetcode-刷題重點筆記">LeetCode 刷題重點筆記</h1>
 <blockquote>刷題的重點、判斷方法、統整與補充。此檔<strong>手動維護</strong>，不會被腳本覆蓋。<br>各題型寫過哪些題、題數多少，請看 <a href="Progress-by-Topic.md">Progress-by-Topic.md</a>。</blockquote>
 <h2 id="題型判斷方法">題型判斷方法</h2>
@@ -1070,6 +1070,12 @@ mx = mn = best = nums[<span class="t-num">0</span>]
         <span class="t-kw">if</span> c &gt;= w: dp[c] += dp[c - w]</code></pre></div>
 <p>依「題目問什麼」決定初始值和合併方式：</p>
 <div class="table-wrap"><table><thead><tr><th>問題</th><th>初始值</th><th>合併</th></tr></thead><tbody><tr><td>能不能湊到</td><td><code>dp[0] = True</code>，其餘 <code>False</code></td><td><code>dp[c] or dp[c-w]</code></td></tr><tr><td>有幾種方法</td><td><code>dp[0] = 1</code>，其餘 <code>0</code></td><td><code>dp[c] + dp[c-w]</code></td></tr><tr><td>最少用幾個</td><td><code>dp[0] = 0</code>，其餘 <code>inf</code></td><td><code>min(dp[c], dp[c-w] + 1)</code></td></tr><tr><td>最大價值</td><td>全 <code>0</code></td><td><code>max(dp[c], dp[c-w] + value)</code></td></tr></tbody></table></div>
+<p><strong>迴圈內外層怎麼排？</strong> 關鍵在於「物品的取用順序會不會被固定」：</p>
+<ul><li><strong>物品在外層</strong>：一次只處理一個物品，處理完就不再回頭 → 取用順序固定，<code>1+2</code> 和 <code>2+1</code> 只算一次 → 得到<strong>組合</strong>。</li><li><strong>容量在外層</strong>：每個容量都重新試過所有物品，等於在問「最後一個拿的是誰」→ <code>1+2</code> 和 <code>2+1</code> 分開算 → 得到<strong>排列</strong>。</li></ul>
+<p>判斷時依序問三個問題（以下是一維 dp 的規則）：</p>
+<div class="table-wrap"><table><thead><tr><th>依序問</th><th>情況</th><th>一維寫法</th><th>例題</th></tr></thead><tbody><tr><td>① 每個物品只能用一次？</td><td>是 → 0/1 背包</td><td>物品在外、容量<strong>倒序</strong></td><td><a href="../416.%20Partition%20Equal%20Subset%20Sum.cpp" class="ex">416</a>、<a href="../494.%20Target%20Sum.cpp" class="ex">494</a></td></tr><tr><td>② 可以重複用，順序不同算不同答案？</td><td>算不同（排列），或題目本身在意順序</td><td><strong>容量在外</strong>、物品在內，容量正序</td><td><a href="../377.%20Combination%20Sum%20IV.cpp" class="ex">377</a>、<a href="../70.%20Climbing%20Stairs.cpp" class="ex">70 爬樓梯</a>、<a href="../139.%20Word%20Break.cpp" class="ex">139 拼字串</a></td></tr><tr><td></td><td>算相同（組合）</td><td><strong>物品在外</strong>、容量在內，容量正序</td><td><a href="../518.%20Coin%20Change%202.cpp" class="ex">518</a></td></tr><tr><td>③ 可以重複用，只求最少 / 最多 / 能不能湊出，且和順序無關？</td><td>兩種放法都對</td><td>習慣用物品在外</td><td><a href="../322.%20Coin%20Change.cpp" class="ex">322</a></td></tr></tbody></table></div>
+<ul><li><strong>為什麼 0/1 背包一定要物品在外？</strong> 一維陣列沒有記錄用過哪些物品，只能靠「一次處理一個物品」加上「倒序讀到舊值」，來保證不重複拿。</li><li><strong>為什麼求最值時內外層都可以？</strong> 同一組物品被重複看幾次，不會改變最大值、最小值或能不能湊出；只有「累加方法數」時才會重複計算。</li><li><strong>二維 dp 不受這個限制</strong>：物品已經記在其中一維，只要依賴的格子先算好，內外層可以互換（可以對照動畫的「二維 dp[i][c]」選項）。</li></ul>
+<blockquote><strong>一句話記法</strong>：只能用一次 → 物品在外、容量倒序；可以重複用 → 容量正序，算<strong>組合</strong>物品在外、算<strong>排列</strong>容量在外，<strong>求最值</strong>都可以。</blockquote>
 <ul><li>很多題要先<strong>轉換</strong>成背包：切成兩個等和子集 → 湊出 <code>sum/2</code>；加正負號湊 target → 湊出 <code>(sum + target) / 2</code>。</li><li>容量有兩個維度（例如 0 的個數和 1 的個數）→ <code>dp[i][j]</code>，兩個維度都倒序。</li><li>例題：<a href="../416.%20Partition%20Equal%20Subset%20Sum.cpp" class="ex">416. Partition Equal Subset Sum</a>、<a href="../494.%20Target%20Sum.cpp" class="ex">494. Target Sum</a>、<a href="../474.%20Ones%20and%20Zeroes.cpp" class="ex">474. Ones and Zeroes</a>（0/1）；<a href="../322.%20Coin%20Change.cpp" class="ex">322. Coin Change</a>、<a href="../518.%20Coin%20Change%202.cpp" class="ex">518. Coin Change 2</a>（完全）；<a href="../377.%20Combination%20Sum%20IV.cpp" class="ex">377. Combination Sum IV</a>（排列數）</li></ul>
 <h3 id="5-狀態機-dp">5. 狀態機 DP</h3>
 <div class="intro"><p><strong>這類題在問什麼</strong>：每天處於幾種狀態之一（持有股票、沒持有、冷凍期），而狀態之間的轉換有規則。</p><p><strong>舉例</strong>：股價 <code>[1,2,3,0,2]</code>，可以買賣多次，但賣出隔天不能買，最大利潤？→ 買 1 賣 2、買 0 賣 2，答案 3。（<a href="../309.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Cooldown.py" class="ex">309. Best Time to Buy and Sell Stock with Cooldown</a>）</p></div>
@@ -2367,8 +2373,39 @@ def("dp2", "雙序列 DP：LCS 最長公共子序列", () => run((S) => {
   view(`答案 dp[${m}][${n}] = ${dp[m][n]}（"ace"）。O(mn)。`, { [`${m},${n}`]: "ok" });
 }));
 
+const knap2D = (S, zero) => {
+  const items = [1, 2, 3], target = 4, n = items.length;
+  const dp = Array.from({ length: n + 1 }, () => Array(target + 1).fill(0)); dp[0][0] = 1;
+  const rh = ["i=0：不用物品", ...items.map((w, k) => `i=${k + 1}：多了 ${w}`)];
+  const ch = Array.from({ length: target + 1 }, (_, c) => `c=${c}`);
+  const view = (msg, cls, vars) => S(msg, T("dp[i][c]：只用前 i 個物品，湊出 c 的方法數（藍 = 不選來源、淺色 = 選的來源）", dp.map((r) => r.slice()), { ch, rh, cls: cls || {} }), V(vars || {}));
+  view(zero
+    ? "0/1 背包（二維）：dp[i][c] = dp[i−1][c]（不選第 i 個）+ dp[i−1][c−w]（選它，從「上一列」來）。物品 [1, 2, 3]，湊出 4 有幾種？"
+    : "完全背包（二維）：dp[i][c] = dp[i−1][c]（不選）+ dp[i][c−w]（再選一個，從「同一列」來）。物品 [1, 2, 3]，湊出 4 有幾種（不計順序）？", { "0,0": "ok" });
+  for (let i = 1; i <= n; i++) {
+    const w = items[i - 1];
+    for (let c = 0; c <= target; c++) {
+      const skip = dp[i - 1][c];
+      if (c < w) {
+        dp[i][c] = skip;
+        view(`i = ${i}（w = ${w}），c = ${c} < ${w} 放不下 → 只能不選：dp[${i}][${c}] = dp[${i - 1}][${c}] = ${skip}`, { [`${i},${c}`]: "cur", [`${i - 1},${c}`]: "cmp" }, { 物品: w, c });
+        continue;
+      }
+      const ti = zero ? i - 1 : i, take = dp[ti][c - w];
+      dp[i][c] = skip + take;
+      const why = zero ? `選的來源在上一列 → ${w} 只用一次` : `選的來源在同一列，它可能已經用過 ${w} → ${w} 可以重複用`;
+      view(`dp[${i}][${c}] = dp[${i - 1}][${c}] + dp[${ti}][${c - w}] = ${skip} + ${take} = ${dp[i][c]}（${why}）`, { [`${i},${c}`]: "cur", [`${i - 1},${c}`]: "cmp", [`${ti},${c - w}`]: "win" }, { 物品: w, c });
+    }
+  }
+  view(zero
+    ? `答案 dp[${n}][${target}] = ${dp[n][target]}（只有 1+3）。每一列只看上一列 → 可以壓成一維；但「選」要讀的 dp[c−w] 必須還是上一列的舊值，所以容量要倒序。`
+    : `答案 dp[${n}][${target}] = ${dp[n][target]}（1111、112、22、13）。「選」要讀的是同一列的新值 dp[i][c−w] → 壓成一維時容量正序，左邊會先被更新好。`, { [`${n},${target}`]: "ok" });
+};
+
 def("knap", "背包 DP：迴圈方向決定能不能重複用", () => {
-  return (vi) => run((S) => {
+  return (v) => run((S) => {
+    if (v === 0 || v === 2) return knap2D(S, v === 0);
+    const vi = [, 0, , 1, 2][v];
     const items = [1, 2, 3], target = 4, dp = Array(target + 1).fill(0); dp[0] = 1;
     const view = (msg, cls, vars) => S(msg, A("dp[c]：湊出 c 的方法數", dp, { cls: cls || {} }), V(vars || {}));
     if (vi === 2) {
@@ -2395,7 +2432,7 @@ def("knap", "背包 DP：迴圈方向決定能不能重複用", () => {
     }
     view(zero ? `答案 dp[4] = ${dp[4]}（只有 1+3）。` : `答案 dp[4] = ${dp[4]}（1111、112、22、13）。`, { [target]: "ok" });
   });
-}, { variants: ["0/1 背包（容量倒序）", "完全背包（容量正序）", "排列數（外圈容量）"] });
+}, { variants: ["0/1 背包：二維 dp[i][c]", "0/1 背包：壓成一維（容量倒序）", "完全背包：二維 dp[i][c]", "完全背包：壓成一維（容量正序）", "排列數（外圈容量）"] });
 
 def("state", "狀態機 DP：買賣股票含冷凍期", () => run((S) => {
   const prices = [1, 2, 3, 0, 2], n = prices.length;

@@ -1210,8 +1210,39 @@ def("dp2", "雙序列 DP：LCS 最長公共子序列", () => run((S) => {
   view(`答案 dp[${m}][${n}] = ${dp[m][n]}（"ace"）。O(mn)。`, { [`${m},${n}`]: "ok" });
 }));
 
+const knap2D = (S, zero) => {
+  const items = [1, 2, 3], target = 4, n = items.length;
+  const dp = Array.from({ length: n + 1 }, () => Array(target + 1).fill(0)); dp[0][0] = 1;
+  const rh = ["i=0：不用物品", ...items.map((w, k) => `i=${k + 1}：多了 ${w}`)];
+  const ch = Array.from({ length: target + 1 }, (_, c) => `c=${c}`);
+  const view = (msg, cls, vars) => S(msg, T("dp[i][c]：只用前 i 個物品，湊出 c 的方法數（藍 = 不選來源、淺色 = 選的來源）", dp.map((r) => r.slice()), { ch, rh, cls: cls || {} }), V(vars || {}));
+  view(zero
+    ? "0/1 背包（二維）：dp[i][c] = dp[i−1][c]（不選第 i 個）+ dp[i−1][c−w]（選它，從「上一列」來）。物品 [1, 2, 3]，湊出 4 有幾種？"
+    : "完全背包（二維）：dp[i][c] = dp[i−1][c]（不選）+ dp[i][c−w]（再選一個，從「同一列」來）。物品 [1, 2, 3]，湊出 4 有幾種（不計順序）？", { "0,0": "ok" });
+  for (let i = 1; i <= n; i++) {
+    const w = items[i - 1];
+    for (let c = 0; c <= target; c++) {
+      const skip = dp[i - 1][c];
+      if (c < w) {
+        dp[i][c] = skip;
+        view(`i = ${i}（w = ${w}），c = ${c} < ${w} 放不下 → 只能不選：dp[${i}][${c}] = dp[${i - 1}][${c}] = ${skip}`, { [`${i},${c}`]: "cur", [`${i - 1},${c}`]: "cmp" }, { 物品: w, c });
+        continue;
+      }
+      const ti = zero ? i - 1 : i, take = dp[ti][c - w];
+      dp[i][c] = skip + take;
+      const why = zero ? `選的來源在上一列 → ${w} 只用一次` : `選的來源在同一列，它可能已經用過 ${w} → ${w} 可以重複用`;
+      view(`dp[${i}][${c}] = dp[${i - 1}][${c}] + dp[${ti}][${c - w}] = ${skip} + ${take} = ${dp[i][c]}（${why}）`, { [`${i},${c}`]: "cur", [`${i - 1},${c}`]: "cmp", [`${ti},${c - w}`]: "win" }, { 物品: w, c });
+    }
+  }
+  view(zero
+    ? `答案 dp[${n}][${target}] = ${dp[n][target]}（只有 1+3）。每一列只看上一列 → 可以壓成一維；但「選」要讀的 dp[c−w] 必須還是上一列的舊值，所以容量要倒序。`
+    : `答案 dp[${n}][${target}] = ${dp[n][target]}（1111、112、22、13）。「選」要讀的是同一列的新值 dp[i][c−w] → 壓成一維時容量正序，左邊會先被更新好。`, { [`${n},${target}`]: "ok" });
+};
+
 def("knap", "背包 DP：迴圈方向決定能不能重複用", () => {
-  return (vi) => run((S) => {
+  return (v) => run((S) => {
+    if (v === 0 || v === 2) return knap2D(S, v === 0);
+    const vi = [, 0, , 1, 2][v];
     const items = [1, 2, 3], target = 4, dp = Array(target + 1).fill(0); dp[0] = 1;
     const view = (msg, cls, vars) => S(msg, A("dp[c]：湊出 c 的方法數", dp, { cls: cls || {} }), V(vars || {}));
     if (vi === 2) {
@@ -1238,7 +1269,7 @@ def("knap", "背包 DP：迴圈方向決定能不能重複用", () => {
     }
     view(zero ? `答案 dp[4] = ${dp[4]}（只有 1+3）。` : `答案 dp[4] = ${dp[4]}（1111、112、22、13）。`, { [target]: "ok" });
   });
-}, { variants: ["0/1 背包（容量倒序）", "完全背包（容量正序）", "排列數（外圈容量）"] });
+}, { variants: ["0/1 背包：二維 dp[i][c]", "0/1 背包：壓成一維（容量倒序）", "完全背包：二維 dp[i][c]", "完全背包：壓成一維（容量正序）", "排列數（外圈容量）"] });
 
 def("state", "狀態機 DP：買賣股票含冷凍期", () => run((S) => {
   const prices = [1, 2, 3, 0, 2], n = prices.length;
