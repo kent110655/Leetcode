@@ -1281,14 +1281,30 @@ for p in prices:
     hold, sold, rest = max(hold, rest - p), hold + p, max(rest, sold)
 return max(sold, rest)
 
-# 最多 K 次交易：buy[k]、sell[k] 各一組
+# 最多 K 次交易：hold[k]、free[k] 各一組
 for p in prices:
     for k in range(1, K + 1):
-        buy[k]  = max(buy[k],  sell[k-1] - p)
-        sell[k] = max(sell[k], buy[k] + p)
+        hold[k] = max(hold[k], free[k-1] - p)
+        free[k] = max(free[k], hold[k] + p)
 ```
 
-- 手續費：賣出時 `hold + p - fee`。
+**狀態要怎麼設？** 只問一個問題：
+
+> 要決定**明天能做什麼、做了得到什麼**，需要知道今天結束時的哪些資訊？這些資訊就是狀態，用不到的不要放。
+
+股票題依題目限制一條一條加：
+
+| 題目限制 | 影響明天的什麼 | 狀態怎麼變 | 例題 |
+|---|---|---|---|
+| 基本 | 有股票才能賣、沒股票才能買 | `hold`、`free` 兩個狀態 | [122](../122.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20II.cpp) |
+| 交易次數有上限 | 還能不能再買 | 多一個維度：`hold[k]`、`free[k]` | [121](../121.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock.cpp)（k = 1）、[123](../123.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20III.cpp)、[188](../188.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20IV.cpp) |
+| 冷凍期 | 剛賣出的隔天不能買 | 把 `free` 拆成 `sold`（剛賣）和 `rest`（可以買） | [309](../309.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Cooldown.cpp) |
+| 手續費 | 不影響能做什麼，只影響金額 | **不用新狀態**，轉移時扣 fee | [714](../714.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Transaction%20Fee.cpp) |
+
+- **用「狀態」命名，不要用「動作」命名**：`hold[k]` 是「第 k 次交易已買入、持有中」，也包含很久以前買、今天沒動的情況；若命名成 `buy[k]`，容易誤會成「今天買」。不限次數時不需要 k，就退化成兩個純量。
+- **畫完狀態圖檢查兩件事**：每個箭頭在題目裡都合法嗎（例如 `sold` 不能直接到 `hold`）？題目允許的行為都有箭頭嗎（每個狀態都要能「什麼都不做」）？
+- 狀態圖畫對了，**指向某個狀態的每個箭頭，就是它轉移式 `max(...)` 裡的一項**。
+
 - 同一天的新舊值會互相影響時，用 tuple 一次賦值或先存 `prev_*`。
 - 例題：[121. Best Time to Buy and Sell Stock](../121.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock.cpp)、[122. Best Time to Buy and Sell Stock II](../122.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20II.cpp)、[123. Best Time to Buy and Sell Stock III](../123.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20III.cpp)、[188. Best Time to Buy and Sell Stock IV](../188.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20IV.cpp)、[309. Best Time to Buy and Sell Stock with Cooldown](../309.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Cooldown.cpp)、[714. Best Time to Buy and Sell Stock with Transaction Fee](../714.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Transaction%20Fee.cpp)
 

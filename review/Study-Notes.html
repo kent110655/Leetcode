@@ -328,7 +328,7 @@ tr.sub td:first-child { font-weight: 400; padding-left: 28px; }
 </ul>
 </aside>
 <main><div class="content">
-<div class="meta">由 Study-Notes.md 產生 · 2026-12-25 17:52</div>
+<div class="meta">由 Study-Notes.md 產生 · 2026-12-25 23:55</div>
 <h1 id="leetcode-刷題重點筆記">LeetCode 刷題重點筆記</h1>
 <blockquote>刷題的重點、判斷方法、統整與補充。此檔<strong>手動維護</strong>，不會被腳本覆蓋。<br>各題型寫過哪些題、題數多少，請看 <a href="Progress-by-Topic.md">Progress-by-Topic.md</a>。</blockquote>
 <h2 id="題型判斷方法">題型判斷方法</h2>
@@ -1099,12 +1099,17 @@ hold, sold, rest = -inf, -inf, <span class="t-num">0</span>
     hold, sold, rest = <span class="t-fn">max</span>(hold, rest - p), hold + p, <span class="t-fn">max</span>(rest, sold)
 <span class="t-kw">return</span> <span class="t-fn">max</span>(sold, rest)
 
-<span class="t-com"># 最多 K 次交易：buy[k]、sell[k] 各一組</span>
+<span class="t-com"># 最多 K 次交易：hold[k]、free[k] 各一組</span>
 <span class="t-kw">for</span> p <span class="t-kw">in</span> prices:
     <span class="t-kw">for</span> k <span class="t-kw">in</span> <span class="t-fn">range</span>(<span class="t-num">1</span>, K + <span class="t-num">1</span>):
-        buy[k]  = <span class="t-fn">max</span>(buy[k],  sell[k-<span class="t-num">1</span>] - p)
-        sell[k] = <span class="t-fn">max</span>(sell[k], buy[k] + p)</code></pre></div>
-<ul><li>手續費：賣出時 <code>hold + p - fee</code>。</li><li>同一天的新舊值會互相影響時，用 tuple 一次賦值或先存 <code>prev_*</code>。</li><li>例題：<a href="../121.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock.cpp" class="ex">121. Best Time to Buy and Sell Stock</a>、<a href="../122.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20II.cpp" class="ex">122. Best Time to Buy and Sell Stock II</a>、<a href="../123.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20III.cpp" class="ex">123. Best Time to Buy and Sell Stock III</a>、<a href="../188.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20IV.cpp" class="ex">188. Best Time to Buy and Sell Stock IV</a>、<a href="../309.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Cooldown.cpp" class="ex">309. Best Time to Buy and Sell Stock with Cooldown</a>、<a href="../714.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Transaction%20Fee.cpp" class="ex">714. Best Time to Buy and Sell Stock with Transaction Fee</a></li></ul>
+        hold[k] = <span class="t-fn">max</span>(hold[k], free[k-<span class="t-num">1</span>] - p)
+        free[k] = <span class="t-fn">max</span>(free[k], hold[k] + p)</code></pre></div>
+<p><strong>狀態要怎麼設？</strong> 只問一個問題：</p>
+<blockquote>要決定<strong>明天能做什麼、做了得到什麼</strong>，需要知道今天結束時的哪些資訊？這些資訊就是狀態，用不到的不要放。</blockquote>
+<p>股票題依題目限制一條一條加：</p>
+<div class="table-wrap"><table><thead><tr><th>題目限制</th><th>影響明天的什麼</th><th>狀態怎麼變</th><th>例題</th></tr></thead><tbody><tr><td>基本</td><td>有股票才能賣、沒股票才能買</td><td><code>hold</code>、<code>free</code> 兩個狀態</td><td><a href="../122.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20II.cpp" class="ex">122</a></td></tr><tr><td>交易次數有上限</td><td>還能不能再買</td><td>多一個維度：<code>hold[k]</code>、<code>free[k]</code></td><td><a href="../121.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock.cpp" class="ex">121</a>（k = 1）、<a href="../123.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20III.cpp" class="ex">123</a>、<a href="../188.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20IV.cpp" class="ex">188</a></td></tr><tr><td>冷凍期</td><td>剛賣出的隔天不能買</td><td>把 <code>free</code> 拆成 <code>sold</code>（剛賣）和 <code>rest</code>（可以買）</td><td><a href="../309.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Cooldown.cpp" class="ex">309</a></td></tr><tr><td>手續費</td><td>不影響能做什麼，只影響金額</td><td><strong>不用新狀態</strong>，轉移時扣 fee</td><td><a href="../714.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Transaction%20Fee.cpp" class="ex">714</a></td></tr></tbody></table></div>
+<ul><li><strong>用「狀態」命名，不要用「動作」命名</strong>：<code>hold[k]</code> 是「第 k 次交易已買入、持有中」，也包含很久以前買、今天沒動的情況；若命名成 <code>buy[k]</code>，容易誤會成「今天買」。不限次數時不需要 k，就退化成兩個純量。</li><li><strong>畫完狀態圖檢查兩件事</strong>：每個箭頭在題目裡都合法嗎（例如 <code>sold</code> 不能直接到 <code>hold</code>）？題目允許的行為都有箭頭嗎（每個狀態都要能「什麼都不做」）？</li><li>狀態圖畫對了，**指向某個狀態的每個箭頭，就是它轉移式 <code>max(...)</code> 裡的一項**。</li></ul>
+<ul><li>同一天的新舊值會互相影響時，用 tuple 一次賦值或先存 <code>prev_*</code>。</li><li>例題：<a href="../121.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock.cpp" class="ex">121. Best Time to Buy and Sell Stock</a>、<a href="../122.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20II.cpp" class="ex">122. Best Time to Buy and Sell Stock II</a>、<a href="../123.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20III.cpp" class="ex">123. Best Time to Buy and Sell Stock III</a>、<a href="../188.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20IV.cpp" class="ex">188. Best Time to Buy and Sell Stock IV</a>、<a href="../309.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Cooldown.cpp" class="ex">309. Best Time to Buy and Sell Stock with Cooldown</a>、<a href="../714.%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Transaction%20Fee.cpp" class="ex">714. Best Time to Buy and Sell Stock with Transaction Fee</a></li></ul>
 <h3 id="6-區間-dp">6. 區間 DP</h3>
 <div class="intro"><p><strong>這類題在問什麼</strong>：答案取決於一段區間 <code>[i, j]</code> 怎麼切或怎麼往內縮，例如回文、戳氣球、加括號。</p><p><strong>舉例</strong>：<code>&quot;babad&quot;</code> 裡最長的回文子字串？→ 由 <code>s[i] == s[j]</code> 且 <code>[i+1, j-1]</code> 是回文推出 <code>&quot;bab&quot;</code>。（<a href="../5.%20Longest%20Palindromic%20Substring.py" class="ex">5. Longest Palindromic Substring</a>）</p></div>
 <p>答案取決於區間 <code>[i, j]</code> 怎麼切。<strong>大區間依賴小區間</strong>，所以從短的區間算到長的。</p>
