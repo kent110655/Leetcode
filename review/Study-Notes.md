@@ -802,7 +802,7 @@ for _ in range(K + 1):
 >
 > **舉例**：平面上幾個點，兩點連線的成本是曼哈頓距離，全部連起來最少要多少？（[1584. Min Cost to Connect All Points](../1584.%20Min%20Cost%20to%20Connect%20All%20Points.py)）
 
-核心：Kruskal 從最便宜的邊開始挑，會成環就跳過。
+核心：Kruskal 從最便宜的邊開始挑，會成環就跳過；Prim 從一點出發，用最小堆每次把離樹最近的點拉進來。
 
 ```python
 # Kruskal
@@ -813,7 +813,16 @@ for u, v, w in edges:
         total += w; used += 1
         if used == n - 1: break
 
-# Prim：從任一點出發，heap 存 (邊權, 點)，每次拿最便宜且未加入的點
+# Prim：從任一點出發，每次把「離樹最近、還沒加入」的點拉進來
+total, visited = 0, set()
+heap = [(0, start)]                   # (把這個點接進樹的成本, 點)
+while len(visited) < n:
+    w, u = heapq.heappop(heap)
+    if u in visited: continue         # 舊資料：這個點已經用更便宜的邊接進來了
+    visited.add(u); total += w
+    for v, wv in adj[u]:
+        if v not in visited:
+            heapq.heappush(heap, (wv, v))
 ```
 
 - 稠密圖（任兩點都有邊，例如給一堆座標）用 Prim 比較好。

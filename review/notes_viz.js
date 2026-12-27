@@ -732,7 +732,9 @@ def("topo", "拓撲排序（Kahn）：不斷拿掉入度 0 的點", () => run((S
     nodes.forEach((n) => { nsub[n.id] = `入度 ${indeg[n.id]}`; if (done.has(n.id)) ncls[n.id] = "dim"; else if (q.includes(n.id)) ncls[n.id] = "mark"; });
     if (cur != null) ncls[cur] = "cur";
     const edges = E.map(([a, b], k) => ({ a, b, d: true, c: k === hl ? "hl" : done.has(a) ? "dim" : "" }));
-    S(msg, G("先修關係（a → b：先 a 後 b）", nodes, edges, { ncls, nsub, w: 380, h: 225 }), A("queue（入度 0）", q, { noidx: true }), A("順序", order));
+    const icls = {}; done.forEach((x) => (icls[x] = "dim"));
+    if (hl != null) icls[E[hl][1]] = indeg[E[hl][1]] === 0 ? "ok" : "mark";
+    S(msg, G("先修關係（a → b：先 a 後 b）", nodes, edges, { ncls, nsub, w: 380, h: 225 }), A("indeg（每個點的入度）", indeg, { cls: icls }), A("queue（入度 0）", q, { noidx: true }), A("順序", order));
   };
   let q = [0, 1, 2, 3, 4, 5].filter((i) => indeg[i] === 0); const order = [];
   view("先算每個點的入度，入度 0 的點（沒有前置條件）放進 queue。", null, q, order);
@@ -786,7 +788,13 @@ const dijkstra = (S) => {
     nodes.forEach((n) => { nsub[n.id] = `dist ${dist[n.id] ?? INF}`; if (done.has(n.id)) ncls[n.id] = "ok"; });
     if (cur) ncls[cur] = "cur";
     const edges = E.map(([a, b, w], k) => ({ a, b, w, c: k === hl ? hlc || "hl" : "" }));
-    S(msg, G("加權無向圖", nodes, edges, { ncls, nsub, w: 430, h: 220 }), C("最小堆 (dist, 點)", pq.slice().sort((x, y) => x[0] - y[0]).map(([d, u]) => `(${d}, ${u})`), { cls: { 0: "cur" } }));
+    const keys = Object.keys(P), tcls = {};
+    keys.forEach((x, i) => { if (done.has(x)) { tcls[`0,${i}`] = "ok"; tcls[`1,${i}`] = "ok"; } });
+    if (cur) tcls[`0,${keys.indexOf(cur)}`] = "cur";
+    if (hl != null) { const v = E[hl][0] === cur ? E[hl][1] : E[hl][0]; tcls[`0,${keys.indexOf(v)}`] = hlc === "ok" ? "mark" : "bad"; }
+    S(msg, G("加權無向圖", nodes, edges, { ncls, nsub, w: 430, h: 220 }),
+      T("dist（起點到各點目前已知的最短距離）", [keys.map((x) => show(dist[x] ?? Infinity)), keys.map((x) => (done.has(x) ? "✓" : ""))], { ch: keys, rh: ["dist", "已確定"], cls: tcls }),
+      C("最小堆 (dist, 點)", pq.slice().sort((x, y) => x[0] - y[0]).map(([d, u]) => `(${d}, ${u})`), { cls: { 0: "cur" } }));
   };
   view("dist[A] = 0，其他 ∞。每次從最小堆拿出目前最近的點，它的距離就確定了。");
   while (pq.length) {
@@ -852,19 +860,22 @@ const kruskal = (S) => {
   const nodes = Object.keys(P).map((k) => ({ id: k, x: P[k][0], y: P[k][1] }));
   const parent = {}; Object.keys(P).forEach((k) => (parent[k] = k));
   const find = (x) => (parent[x] === x ? x : (parent[x] = find(parent[x])));
+  const root = (x) => (parent[x] === x ? x : root(parent[x]));
   const st = E.map(() => "");
   let total = 0;
-  const view = (msg, k) => {
+  const view = (msg, k, pcls) => {
     const edges = E.map(([a, b, w], i) => ({ a, b, w, c: i === k ? (st[i] || "hl") : st[i] }));
-    const groups = {}; Object.keys(P).forEach((x) => (groups[find(x)] = (groups[find(x)] || "") + x));
-    S(msg, G("加權無向圖（綠 = 選進 MST）", nodes, edges, { w: 430, h: 215 }), C("邊（已依權重排序）", E.map(([a, b, w]) => `${a}${b}:${w}`), { cls: Object.assign({}, ...st.map((s, i) => ({ [i]: s === "ok" ? "ok" : s === "bad" ? "bad" : i === k ? "cur" : "" }))) }), C("目前的連通組", Object.values(groups)), V({ total }));
+    const keys = Object.keys(P), groups = {}; keys.forEach((x) => (groups[root(x)] = (groups[root(x)] || "") + x));
+    S(msg, G("加權無向圖（綠 = 選進 MST）", nodes, edges, { w: 430, h: 215 }),
+      T("parent（並查集，parent[x] = x 的是組長）", [keys.map((x) => parent[x])], { ch: keys, rh: ["parent"], cls: pcls || {} }), C("邊（已依權重排序）", E.map(([a, b, w]) => `${a}${b}:${w}`), { cls: Object.assign({}, ...st.map((s, i) => ({ [i]: s === "ok" ? "ok" : s === "bad" ? "bad" : i === k ? "cur" : "" }))) }), C("目前的連通組", Object.values(groups)), V({ total }));
   };
   view("邊依權重由小到大排序，一條一條看：兩端不在同一組才選（用並查集判斷）。");
   let used = 0;
   for (let i = 0; i < E.length && used < 4; i++) {
     const [a, b, w] = E[i], ra = find(a), rb = find(b);
-    if (ra !== rb) { parent[ra] = rb; st[i] = "ok"; total += w; used++; view(`${a}${b}（${w}）：${a}、${b} 不同組 → 選它，total = ${total}`, i); }
-    else { st[i] = "bad"; view(`${a}${b}（${w}）：${a}、${b} 已經連通，選了會成環 → 跳過`, i); }
+    const ci = (x) => `0,${Object.keys(P).indexOf(x)}`;
+    if (ra !== rb) { parent[ra] = rb; st[i] = "ok"; total += w; used++; view(`${a}${b}（${w}）：find(${a}) = ${ra}、find(${b}) = ${rb}，不同組 → 選它，parent[${ra}] = ${rb}，total = ${total}`, i, { [ci(ra)]: "mark" }); }
+    else { st[i] = "bad"; view(`${a}${b}（${w}）：find(${a}) = find(${b}) = ${ra}，已經連通，選了會成環 → 跳過`, i, { [ci(ra)]: "bad" }); }
   }
   view(`已選 ${used} = n − 1 條邊 → 完成，最小總成本 = ${total}。`);
 };
@@ -872,35 +883,36 @@ const kruskal = (S) => {
 const prim = (S) => {
   const P = { A: [50, 60], B: [210, 40], C: [130, 175], D: [300, 170], E: [390, 70] };
   const E = [["A", "B", 1], ["C", "D", 2], ["A", "C", 3], ["B", "C", 4], ["B", "D", 5], ["D", "E", 6], ["C", "E", 7]];
-  const nodes = Object.keys(P).map((k) => ({ id: k, x: P[k][0], y: P[k][1] }));
+  const n = Object.keys(P).length, nodes = Object.keys(P).map((k) => ({ id: k, x: P[k][0], y: P[k][1] }));
   const adj = {}; E.forEach(([a, b, w], i) => { (adj[a] = adj[a] || []).push([b, w, i]); (adj[b] = adj[b] || []).push([a, w, i]); });
-  const inT = new Set(), st = E.map(() => ""); let pq = [], total = 0;
-  const view = (msg, k) => {
-    pq.sort((x, y) => x[0] - y[0]);
-    const inPq = new Set(pq.map((x) => x[3])), ncls = {};
-    inT.forEach((x) => (ncls[x] = "ok"));
-    const edges = E.map(([a, b, w], i) => ({ a, b, w, c: i === k ? st[i] || "hl" : st[i] || (inPq.has(i) ? "cand" : "") }));
-    S(msg, G("加權無向圖（綠 = 樹裡的點和邊，虛線 = 堆裡的候選邊）", nodes, edges, { ncls, w: 430, h: 215 }),
-      C("最小堆（權重:邊）", pq.map(([w, u, v]) => `${w}:${u}${v}`), { cls: { 0: "cur" } }), V({ total, 樹裡的點: [...inT].join("") || "—" }));
+  // heap 裡是 (成本, 點)；第三個值只用來在圖上標出「是哪條邊帶來的」，程式碼裡不需要
+  const visited = new Set(), st = E.map(() => ""); let heap = [[0, "A", -1]], total = 0;
+  const order = () => heap.sort((x, y) => x[0] - y[0] || (x[1] < y[1] ? -1 : 1)); // 和 Python heapq 一樣：成本相同時比點
+  const view = (msg, k, hcls) => {
+    order();
+    const cand = new Set(heap.map((x) => x[2])), ncls = {};
+    visited.forEach((x) => (ncls[x] = "ok"));
+    const edges = E.map(([a, b, w], i) => ({ a, b, w, c: i === k ? st[i] || "hl" : st[i] || (cand.has(i) ? "cand" : "") }));
+    S(msg, G("加權無向圖（綠 = 已接進樹，虛線 = heap 裡的候選）", nodes, edges, { ncls, w: 430, h: 215 }),
+      C("heap（成本, 點）", heap.map(([w, v]) => `(${w}, ${v})`), { cls: hcls || { 0: "cur" } }),
+      C("visited", [...visited]), V({ total }));
   };
-  const grow = (u) => {
-    inT.add(u);
-    const added = [];
-    for (const [v, w, i] of adj[u]) if (!inT.has(v)) { pq.push([w, u, v, i]); added.push(`${u}${v}:${w}`); }
-    return added;
-  };
-  view("Prim：從任一點出發（選 A），每次從最小堆拿出「一端在樹裡、一端在樹外」最便宜的邊，把樹往外長一個點。");
-  let added = grow("A");
-  view(`A 加入樹，把 A 的邊 ${added.join("、")} 放進最小堆`);
-  while (pq.length && inT.size < nodes.length) {
-    pq.sort((x, y) => x[0] - y[0]);
-    const [w, u, v, i] = pq.shift();
-    if (inT.has(v)) { st[i] = "bad"; view(`取出 ${u}${v}（${w}）：${v} 已經在樹裡，選了會成環 → 丟掉`, i); continue; }
-    st[i] = "ok"; total += w;
-    added = grow(v);
-    view(`取出最便宜的 ${u}${v}（${w}）：${v} 還在樹外 → 加入，total = ${total}${added.length ? `；${v} 連到樹外的邊 ${added.join("、")} 放進堆` : ""}`, i);
+  view("Prim：heap = [(0, A)]，從 A 出發。每次 pop 出成本最小的 (w, u)：u 已在 visited 就跳過，否則把它接進樹，再把它通往樹外的點 push 進 heap。");
+  while (visited.size < n) {
+    order();
+    const [w, u, i] = heap.shift();
+    if (visited.has(u)) {
+      if (i >= 0) st[i] = "bad";
+      view(`pop (${w}, ${u})：${u} 已經在 visited → 舊資料，跳過（它已經用更便宜的邊接進來了）`, i, {});
+      continue;
+    }
+    visited.add(u); total += w;
+    if (i >= 0) st[i] = "ok";
+    const pushed = [];
+    for (const [v, wv, j] of adj[u]) if (!visited.has(v)) { heap.push([wv, v, j]); pushed.push(`(${wv}, ${v})`); }
+    view(`pop (${w}, ${u})：${u} 還沒拜訪 → 加進 visited，total += ${w} = ${total}${i >= 0 ? `（經由邊 ${E[i][0]}${E[i][1]}）` : ""}${pushed.length ? `；push ${pushed.join("、")}` : ""}`, i, {});
   }
-  view(`所有點都進樹了 → 完成，最小總成本 = ${total}（和 Kruskal 一樣）。時間 O(E log V)，稠密圖（邊很多）適合 Prim，稀疏圖用 Kruskal 好寫。`);
+  view(`visited 有 ${n} 個點 → 完成，最小總成本 = ${total}（和 Kruskal 一樣）。heap 裡剩下的不用管。時間 O(E log V)，稠密圖（邊很多）適合 Prim，稀疏圖用 Kruskal 好寫。`);
 };
 
 def("mst", "最小生成樹：Kruskal / Prim", () => (vi) => run(vi === 0 ? kruskal : prim),
@@ -914,7 +926,10 @@ const hierholzer = (S) => {
   const used = new Set(), stack = [], path = [];
   const view = (msg, cur, hl) => {
     const edges = E.map(([a, b], k) => ({ a, b, d: true, c: k === hl ? "hl" : used.has(k) ? "ok" : "" }));
-    S(msg, G("有向圖（綠 = 已走過的邊）", nodes, edges, { ncls: cur ? { [cur]: "cur" } : {}, w: 380, h: 220 }), A("遞迴堆疊", stack, { noidx: true }), A("path（後序加入）", path, { noidx: true }));
+    const ks = Object.keys(P);
+    S(msg, G("有向圖（綠 = 已走過的邊）", nodes, edges, { ncls: cur ? { [cur]: "cur" } : {}, w: 380, h: 220 }),
+      T("adj（還沒走的出邊，pop() 從最右邊拿）", ks.map((u) => [adj[u].map((k) => E[k][1]).join(", ") || "（空）"]), { rh: ks, ch: ["鄰居"], cls: cur ? { [`${ks.indexOf(cur)},0`]: "cur" } : {} }),
+      A("遞迴堆疊", stack, { noidx: true }), A("path（後序加入）", path, { noidx: true }));
   };
   view("從 A 出發。邊走邊刪邊；走到沒路時，才把點加進 path。最後 path 反轉就是答案。");
   (function dfs(u) {
@@ -943,7 +958,10 @@ const tarjan = (S) => {
     nodes.forEach((n) => { if (disc[n.id] != null) { ncls[n.id] = "ok"; nsub[n.id] = `${disc[n.id]} / ${low[n.id]}`; } });
     if (cur != null) ncls[cur] = "cur";
     const edges = E.map(([a, b], i) => ({ a, b, c: i === hl && !ec[i] ? "hl" : ec[i] }));
+    const ids = nodes.map((n) => n.id), tcls = {};
+    if (cur != null) { tcls[`0,${ids.indexOf(cur)}`] = "cur"; tcls[`1,${ids.indexOf(cur)}`] = "cur"; }
     S(msg, G("無向圖（點下方 = disc / low；綠 = 樹邊、虛線 = 回邊、紅虛線 = 橋）", nodes, edges, { ncls, nsub, w: 470, h: 225 }),
+      T("disc / low", [ids.map((x) => disc[x] ?? ""), ids.map((x) => low[x] ?? "")], { ch: ids.map(String), rh: ["disc（拜訪順序）", "low（最早能繞回的 disc）"], cls: tcls }),
       A("遞迴堆疊", stack, { noidx: true }), C("找到的橋", bridges));
   };
   view("Tarjan 找橋：disc[u] = 第幾個被拜訪，low[u] = u 的子樹靠「一條回邊」最早能回到的 disc。子節點 v 的 low[v] > disc[u]，代表 v 回不到 u 之上 → u-v 是橋。");
